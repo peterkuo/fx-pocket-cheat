@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Lock a manual exchange rate to build a two-way offline travel shopping cheat sheet with foreign card fee comparison. No ads, no login, works offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="FX Pocket Cheat">
+  <meta property="og:description" content="Lock a manual exchange rate for an instant offline two-way price cheat sheet with card fee and cashback comparison.">
+  <title>FX Pocket Cheat</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <strong id="appTitle">FX Pocket Cheat</strong>
+        <small class="meta-line" dir="ltr"><span id="version">v001 · Beta</span> · by TaiOne</small>
+      </div>
+      <div class="topbar-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <nav class="card-tabs" aria-label="Saved cards">
+      <div id="cardTabList" class="tab-strip"></div>
+      <button id="newCard" type="button" class="tab-add" aria-label="New card" title="New card">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <span data-text="newCard">New</span>
+      </button>
+    </nav>
+
+    <section class="panel setup-panel" aria-label="Rate and fee settings">
+      <div class="card-title-row">
+        <div class="card-name-wrap">
+          <input id="cardLabel" type="text" maxlength="28" autocomplete="off" aria-label="Card name">
+          <span id="rateUpdated" class="muted-note" dir="ltr"></span>
+        </div>
+        <div class="card-mini-actions">
+          <button id="shareCard" type="button" class="chip-btn" aria-label="Share card link">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+            <span data-text="share">Share</span>
+          </button>
+          <button id="deleteCard" type="button" class="chip-btn danger-chip" aria-label="Delete card">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            <span data-text="delete">Delete</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="pair-grid">
+        <div class="pair-row" dir="ltr">
+          <label class="field currency-field">
+            <span class="field-label" data-text="foreign">Foreign</span>
+            <input id="fromCode" type="text" maxlength="3" list="currencyList" autocapitalize="characters" spellcheck="false" autocomplete="off" aria-label="Foreign currency">
+          </label>
+          <button id="swapPair" type="button" class="swap-btn" aria-label="Swap currencies">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h13l-4-4"/><path d="M17 17H4l4 4"/></svg>
+          </button>
+          <label class="field currency-field">
+            <span class="field-label" data-text="home">Home</span>
+            <input id="toCode" type="text" maxlength="3" list="currencyList" autocapitalize="characters" spellcheck="false" autocomplete="off" aria-label="Home currency">
+          </label>
+        </div>
+
+        <div class="rate-row">
+          <div class="rate-input-group">
+            <div class="rate-header">
+              <span class="field-label" data-text="lockedRate">Manual Rate</span>
+              <button id="flipRate" type="button" class="inline-link-btn" dir="ltr">1 JPY =</button>
+            </div>
+            <div class="rate-control" dir="ltr">
+              <span id="ratePrefix" class="rate-affix">1 JPY =</span>
+              <input id="rateInput" type="text" inputmode="decimal" autocomplete="off" aria-label="Exchange rate">
+              <span id="rateSuffix" class="rate-affix">TWD</span>
+            </div>
+          </div>
+          <button id="lockToggle" type="button" class="lock-btn" aria-pressed="true">
+            <svg id="lockIcon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            <span id="lockLabel" data-text="locked">Locked</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="fee-row">
+        <label class="field num-field">
+          <span class="field-label" data-text="cardFee">Card Fee %</span>
+          <input id="feeInput" type="number" step="0.1" min="0" max="20" inputmode="decimal" dir="ltr" aria-label="Foreign card fee percent">
+        </label>
+        <label class="field num-field">
+          <span class="field-label" data-text="cashback">Cashback %</span>
+          <input id="cashbackInput" type="number" step="0.1" min="0" max="20" inputmode="decimal" dir="ltr" aria-label="Card cashback percent">
+        </label>
+        <div class="verdict-box" id="verdictBox">
+          <span class="field-label" data-text="cardVsCash">Card vs Cash</span>
+          <strong id="verdictText" dir="ltr">+1.50%</strong>
+          <small id="verdictSub"></small>
+        </div>
+      </div>
+
+      <div class="preset-row">
+        <span class="field-label" data-text="presets">Quick presets</span>
+        <div id="presetList" class="preset-strip" dir="ltr"></div>
+      </div>
+    </section>
+
+    <section class="panel calc-panel" aria-label="Quick amount calculator">
+      <div class="calc-top">
+        <div class="calc-dir-toggle" role="tablist" aria-label="Calculator direction">
+          <button id="calcFromBtn" type="button" class="seg-btn active" role="tab" aria-selected="true" dir="ltr">JPY → TWD</button>
+          <button id="calcToBtn" type="button" class="seg-btn" role="tab" aria-selected="false" dir="ltr">TWD → JPY</button>
+        </div>
+        <div class="tax-pills" role="group" aria-label="Tax adjustment">
+          <button id="tax0" type="button" class="pill-btn active" data-tax="0" dir="ltr">0%</button>
+          <button id="tax8" type="button" class="pill-btn" data-tax="8" dir="ltr">-8%</button>
+          <button id="tax10" type="button" class="pill-btn" data-tax="10" dir="ltr">-10%</button>
+        </div>
+      </div>
+      <div class="calc-body">
+        <div class="calc-input-wrap" dir="ltr">
+          <span id="calcCurrency" class="calc-code">JPY</span>
+          <input id="calcInput" type="text" inputmode="decimal" autocomplete="off" placeholder="1200 + 500" aria-label="Amount or sum">
+          <button id="calcClear" type="button" class="ghost-icon-btn" aria-label="Clear amount">×</button>
+        </div>
+        <div class="calc-result-wrap">
+          <div class="calc-main-out">
+            <span class="muted-note" id="calcCashLabel" data-text="cash">Cash</span>
+            <output id="calcCashOut" dir="ltr">—</output>
+          </div>
+          <div class="calc-sub-outs">
+            <span><span data-text="cardCharged">Card</span> <b id="calcCardOut" dir="ltr">—</b></span>
+            <span id="calcNetWrap"><span data-text="afterCashback">After cb</span> <b id="calcNetOut" dir="ltr">—</b></span>
+          </div>
+        </div>
+        <div class="calc-actions">
+          <button id="pinAmount" type="button" class="secondary-btn" data-text="pinToTable">Pin price</button>
+          <button id="copyCalc" type="button" class="primary-btn" data-text="copy">Copy</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel table-panel" aria-label="Cheat sheet tables">
+      <div class="table-toolbar">
+        <div class="mobile-sheet-tabs" role="tablist" aria-label="Table direction">
+          <button id="tabForeign" type="button" class="seg-btn active" role="tab" aria-selected="true" dir="ltr">JPY → TWD</button>
+          <button id="tabHome" type="button" class="seg-btn" role="tab" aria-selected="false" dir="ltr">TWD → JPY</button>
+        </div>
+        <div class="table-actions">
+          <button id="resetSteps" type="button" class="chip-btn" data-text="resetPinned" hidden>Clear pins</button>
+          <button id="copyTable" type="button" class="chip-btn">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span data-text="copySheet">Copy sheet</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sheets-grid">
+        <article id="sheetForeign" class="sheet-card">
+          <header class="sheet-head">
+            <h2 id="sheetForeignTitle" dir="ltr">JPY → TWD</h2>
+            <span class="sheet-sub" data-text="checkoutGuide">Checkout</span>
+          </header>
+          <div class="sheet-scroll">
+            <table class="rate-table">
+              <thead>
+                <tr>
+                  <th scope="col" id="thFrom" dir="ltr">JPY</th>
+                  <th scope="col" data-text="cash">Cash</th>
+                  <th scope="col" id="thCard" data-text="cardCol">Card + Fee</th>
+                  <th scope="col" id="thNet" data-text="netCol" hidden>Net</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyForeign"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article id="sheetHome" class="sheet-card">
+          <header class="sheet-head">
+            <h2 id="sheetHomeTitle" dir="ltr">TWD → JPY</h2>
+            <span class="sheet-sub" data-text="budgetGuide">Budget</span>
+          </header>
+          <div class="sheet-scroll">
+            <table class="rate-table">
+              <thead>
+                <tr>
+                  <th scope="col" id="thHome" dir="ltr">TWD</th>
+                  <th scope="col" data-text="cash">Cash</th>
+                  <th scope="col" id="thHomeCard" data-text="cardCol">Card + Fee</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyHome"></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <p class="disclaimer" data-text="disclaimer">Offline reference only. Final card charges follow your bank’s settlement rate and terms.</p>
+
+    <datalist id="currencyList">
+      <option value="JPY"></option>
+      <option value="TWD"></option>
+      <option value="KRW"></option>
+      <option value="USD"></option>
+      <option value="EUR"></option>
+      <option value="THB"></option>
+      <option value="GBP"></option>
+      <option value="HKD"></option>
+      <option value="SGD"></option>
+      <option value="CNY"></option>
+      <option value="AUD"></option>
+      <option value="CAD"></option>
+      <option value="CHF"></option>
+      <option value="VND"></option>
+      <option value="MYR"></option>
+      <option value="PHP"></option>
+      <option value="IDR"></option>
+      <option value="NZD"></option>
+    </datalist>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <section class="dialog-block">
+      <button id="shareFromHelp" type="button" class="dialog-btn primary-outline" data-text="shareCardLink">Copy shareable card link</button>
+      <p class="dialog-note" data-text="guideIntro"></p>
+      <p class="dialog-note" data-text="formulaNote"></p>
+    </section>
+
+    <section class="dialog-block">
+      <h3 data-text="backupTitle">Backup &amp; restore</h3>
+      <div class="backup-actions">
+        <button id="exportJson" type="button" class="dialog-btn" data-text="exportJson">Export JSON</button>
+        <button id="importJsonBtn" type="button" class="dialog-btn" data-text="importJson">Import JSON</button>
+        <input id="importJsonFile" type="file" accept=".json,application/json" hidden>
+      </div>
+      <p class="dialog-note" data-text="backupHint"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="fx-pocket-cheat.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=fx-pocket-cheat&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+</body>
+</html>

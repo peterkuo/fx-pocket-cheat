@@ -1,0 +1,3726 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Lock a manual exchange rate to build a two-way offline travel shopping cheat sheet with foreign card fee comparison. No ads, no login, works offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="FX Pocket Cheat">
+  <meta property="og:description" content="Lock a manual exchange rate for an instant offline two-way price cheat sheet with card fee and cashback comparison.">
+  <title>FX Pocket Cheat</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --surface-alt: #f0ede4;
+  --ink: #2c382f;
+  --muted: #5f6b61;
+  --accent: #345747;
+  --accent-soft: #e6eee9;
+  --good: #256045;
+  --good-bg: #e2efe8;
+  --warn: #8c4128;
+  --warn-bg: #f8ebe5;
+  --line: #dedcd1;
+  --line-strong: #c8c5b8;
+  --radius: 14px;
+  --tap-min: 44px;
+  --top-gap: 32px;
+  font: 100%/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(18px, 3svh, 38px); }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 16px; }
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+           max(14px, env(safe-area-inset-right))
+           max(24px, env(safe-area-inset-bottom))
+           max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.shell {
+  width: min(100%, 66rem);
+  margin: 0 auto;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* Header */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+.brand-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+.brand-group strong {
+  font-size: 1.18rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.meta-line {
+  font-size: 0.78rem;
+  color: var(--muted);
+  white-space: nowrap;
+  unicode-bidi: isolate;
+}
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+}
+
+button, select, input, #offline {
+  font: inherit;
+  color: inherit;
+  touch-action: manipulation;
+}
+button, select, #offline {
+  min-height: var(--tap-min);
+  min-width: var(--tap-min);
+  border-radius: 11px;
+  border: 1px solid transparent;
+  background: var(--surface-alt);
+  cursor: pointer;
+}
+button:hover, select:hover, #offline:hover {
+  border-color: var(--line-strong);
+}
+button:active { filter: brightness(0.92); }
+button:disabled { opacity: 0.55; cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+#language {
+  padding: 6px 10px;
+  font-size: 0.95rem;
+  max-width: 10.5rem;
+  min-width: 7rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.icon-btn {
+  font-weight: 700;
+  font-size: 1.05rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+/* Saved Card Tabs */
+.card-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.tab-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-bottom: 2px;
+  scrollbar-width: thin;
+}
+.tab-item {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  min-height: var(--tap-min);
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 0.92rem;
+  white-space: nowrap;
+}
+.tab-item.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+  font-weight: 600;
+}
+.tab-add {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  border: 1px dashed var(--line-strong);
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+/* Panel Surface */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px 15px;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* Setup Panel */
+.card-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.card-name-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex: 1 1 12rem;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+#cardLabel {
+  flex: 1 1 10rem;
+  min-width: 0;
+  border: 0;
+  border-bottom: 1px dashed var(--line-strong);
+  border-radius: 0;
+  background: transparent;
+  padding: 6px 2px;
+  font-size: 1.05rem;
+  font-weight: 650;
+  min-height: 40px;
+}
+#cardLabel:focus {
+  outline: none;
+  border-bottom: 2px solid var(--accent);
+}
+.muted-note {
+  font-size: 0.8rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.card-mini-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.chip-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-size: 0.88rem;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+.danger-chip { color: var(--warn); }
+
+.pair-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 780px) {
+  .pair-grid {
+    grid-template-columns: auto 1fr;
+    align-items: end;
+    gap: 16px;
+  }
+}
+
+.pair-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.field-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+.currency-field input {
+  width: 6.75rem;
+  min-height: var(--tap-min);
+  padding: 8px 6px 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  text-align: center;
+  font-size: 1.02rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.currency-field input::-webkit-calendar-picker-indicator {
+  opacity: 0.45;
+  cursor: pointer;
+}
+.swap-btn {
+  width: var(--tap-min);
+  height: var(--tap-min);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid transparent;
+  flex: 0 0 auto;
+}
+
+.rate-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.rate-input-group {
+  flex: 1 1 13rem;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.rate-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.inline-link-btn {
+  min-height: 28px;
+  min-width: 0;
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 0;
+  font-variant-numeric: tabular-nums;
+}
+.rate-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  padding: 0 10px;
+  min-height: var(--tap-min);
+}
+.rate-control.is-locked {
+  background: var(--surface-alt);
+  border-color: var(--line);
+}
+.rate-affix {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+#rateInput {
+  flex: 1 1 5rem;
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font-size: 1.2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding: 8px 2px;
+}
+#rateInput:focus { outline: none; }
+#rateInput[readonly] { color: var(--ink); cursor: default; }
+
+.lock-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  font-size: 0.9rem;
+  font-weight: 650;
+  background: var(--surface-alt);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  white-space: nowrap;
+}
+.lock-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+/* Fee & Verdict */
+.fee-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-items: stretch;
+}
+@media (min-width: 680px) {
+  .fee-row {
+    grid-template-columns: 9.5rem 9.5rem minmax(0, 1fr);
+  }
+}
+.num-field input {
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  font-size: 1rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.verdict-box {
+  grid-column: 1 / -1;
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  min-width: 0;
+}
+@media (min-width: 680px) {
+  .verdict-box { grid-column: auto; align-self: end; min-height: var(--tap-min); align-items: center; }
+}
+.verdict-box .field-label {
+  flex: 0 0 auto;
+}
+.verdict-box strong {
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+.verdict-box small {
+  font-size: 0.84rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.verdict-box.is-good {
+  background: var(--good-bg);
+  border-color: #b7d7c5;
+}
+.verdict-box.is-good strong { color: var(--good); }
+.verdict-box.is-warn {
+  background: var(--warn-bg);
+  border-color: #e4c1b3;
+}
+.verdict-box.is-warn strong { color: var(--warn); }
+
+.preset-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.preset-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  max-width: 100%;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+}
+.preset-strip::-webkit-scrollbar { display: none; }
+.preset-btn {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 0.84rem;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  scroll-snap-align: start;
+}
+.preset-btn.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Quick Calculator */
+.calc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.calc-dir-toggle, .mobile-sheet-tabs {
+  display: inline-flex;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 3px;
+  gap: 3px;
+}
+.seg-btn {
+  min-height: 38px;
+  min-width: 0;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  font-size: 0.88rem;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.seg-btn.active {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 1px 3px #00000014;
+}
+.tax-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.pill-btn {
+  min-height: 38px;
+  min-width: 44px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  font-size: 0.84rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.pill-btn.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.calc-body {
+  display: grid;
+  gap: 10px;
+  align-items: center;
+}
+@media (min-width: 820px) {
+  .calc-body {
+    grid-template-columns: minmax(12rem, 16rem) 1fr auto;
+    gap: 14px;
+  }
+}
+.calc-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 11px;
+  background: var(--bg);
+  padding-inline: 10px 4px;
+  min-height: 50px;
+}
+.calc-code {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+#calcInput {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font-size: 1.2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding: 8px 0;
+}
+#calcInput:focus { outline: none; }
+.ghost-icon-btn {
+  min-width: 40px;
+  min-height: 40px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1.25rem;
+  padding: 0;
+}
+.calc-result-wrap {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.calc-main-out {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#calcCashOut {
+  font-size: 1.55rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.calc-sub-outs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  font-size: 0.88rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.calc-sub-outs b { color: var(--ink); font-weight: 650; }
+.calc-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.secondary-btn, .primary-btn {
+  padding: 10px 14px;
+  font-size: 0.92rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.primary-btn {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.secondary-btn {
+  background: var(--surface-alt);
+  border: 1px solid var(--line-strong);
+}
+
+/* Tables */
+.table-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.table-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+  flex-wrap: wrap;
+}
+.sheets-grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: 1fr;
+}
+.sheet-card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--surface);
+  min-width: 0;
+}
+@media (max-width: 899px) {
+  .sheet-card.mobile-hidden { display: none; }
+}
+@media (min-width: 900px) {
+  .mobile-sheet-tabs { display: none; }
+  .sheets-grid { grid-template-columns: 1fr 1fr; }
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--surface-alt);
+  border-bottom: 1px solid var(--line);
+}
+.sheet-head h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.sheet-sub {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.sheet-scroll {
+  overflow-x: auto;
+}
+.rate-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.rate-table th, .rate-table td {
+  padding: 9px 10px;
+  text-align: end;
+  border-bottom: 1px solid #eceae0;
+  white-space: nowrap;
+  font-size: 0.94rem;
+}
+.rate-table th:first-child, .rate-table td:first-child {
+  text-align: start;
+  font-weight: 700;
+}
+.rate-table thead th {
+  font-size: 0.78rem;
+  font-weight: 650;
+  color: var(--muted);
+  background: #faf9f4;
+  border-bottom: 1px solid var(--line);
+}
+.rate-table tbody tr:last-child td { border-bottom: 0; }
+.rate-table tbody tr.is-pinned {
+  background: var(--accent-soft);
+}
+.rate-table tbody tr:hover {
+  background: #f5f4ee;
+}
+.rate-table tbody tr.is-pinned:hover {
+  background: #dde8e1;
+}
+.pin-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.unpin-btn {
+  min-width: 26px;
+  min-height: 26px;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1;
+}
+.unpin-btn:hover { background: #00000012; color: var(--warn); }
+.val-good { color: var(--good); font-weight: 650; }
+.val-warn { color: var(--warn); }
+
+.disclaimer {
+  margin: 2px 0 0;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+/* Dialog */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+  box-shadow: 0 20px 50px #0000002e;
+}
+dialog::backdrop { background: #262d2952; }
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.dialog-head h2 { margin: 0; font-size: 1.2rem; }
+.dialog-block {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  display: grid;
+  gap: 8px;
+}
+.dialog-block h3 { margin: 0; font-size: 0.98rem; }
+.dialog-note { margin: 0; font-size: 0.9rem; color: var(--muted); line-height: 1.5; }
+.dialog-btn {
+  width: 100%;
+  padding: 10px 14px;
+  font-weight: 600;
+  background: var(--surface-alt);
+  border: 1px solid var(--line-strong);
+  overflow-wrap: anywhere;
+}
+.dialog-btn.primary-outline {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.backup-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+dialog h3 { margin-bottom: 0.25rem; font-size: 0.98rem; }
+dialog p { margin-top: 0.25rem; font-size: 0.92rem; line-height: 1.5; }
+#offline {
+  display: block;
+  margin-top: 1rem;
+  padding: 10px 12px;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  font-size: 0.9rem;
+}
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center; }
+footer a, summary { color: var(--accent); cursor: pointer; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+#update[hidden] { display: none; }
+#update {
+  width: 100%;
+  max-width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line-strong);
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.92rem; }
+
+/* Version history */
+#versions { margin-block: 1rem; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer; }
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.92rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--muted); }
+#pastVersions a, #allVersions {
+  display: flex; align-items: center; justify-content: center; font: inherit; color: inherit;
+  background: var(--surface-alt); text-decoration: none; padding: 8px 12px; border-radius: 10px;
+  min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation;
+}
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+#versions [hidden], [hidden] { display: none !important; }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+#pastVersions a:active { opacity: 0.72; }
+
+/* Top-layer Toast (R098) */
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.92rem;
+  max-width: min(92vw, 26rem);
+  text-align: center;
+  box-shadow: 0 6px 22px #00000033;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1; }
+
+/* Narrow phone polish */
+@media (max-width: 430px) {
+  .brand-group strong { font-size: 1.05rem; }
+  .panel { padding: 11px 12px; }
+  .rate-table th, .rate-table td { padding: 8px 7px; font-size: 0.88rem; }
+  .pair-row { width: 100%; }
+  .currency-field { flex: 1 1 0; }
+  .currency-field input { width: 100%; }
+  .calc-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  #language { max-width: 7.4rem; min-width: 5.8rem; font-size: 0.88rem; padding: 6px 8px; }
+  .verdict-box { flex-direction: column; align-items: flex-start; gap: 2px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <strong id="appTitle">FX Pocket Cheat</strong>
+        <small class="meta-line" dir="ltr"><span id="version">v001 · Beta</span> · by TaiOne</small>
+      </div>
+      <div class="topbar-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <nav class="card-tabs" aria-label="Saved cards">
+      <div id="cardTabList" class="tab-strip"></div>
+      <button id="newCard" type="button" class="tab-add" aria-label="New card" title="New card">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <span data-text="newCard">New</span>
+      </button>
+    </nav>
+
+    <section class="panel setup-panel" aria-label="Rate and fee settings">
+      <div class="card-title-row">
+        <div class="card-name-wrap">
+          <input id="cardLabel" type="text" maxlength="28" autocomplete="off" aria-label="Card name">
+          <span id="rateUpdated" class="muted-note" dir="ltr"></span>
+        </div>
+        <div class="card-mini-actions">
+          <button id="shareCard" type="button" class="chip-btn" aria-label="Share card link">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+            <span data-text="share">Share</span>
+          </button>
+          <button id="deleteCard" type="button" class="chip-btn danger-chip" aria-label="Delete card">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            <span data-text="delete">Delete</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="pair-grid">
+        <div class="pair-row" dir="ltr">
+          <label class="field currency-field">
+            <span class="field-label" data-text="foreign">Foreign</span>
+            <input id="fromCode" type="text" maxlength="3" list="currencyList" autocapitalize="characters" spellcheck="false" autocomplete="off" aria-label="Foreign currency">
+          </label>
+          <button id="swapPair" type="button" class="swap-btn" aria-label="Swap currencies">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h13l-4-4"/><path d="M17 17H4l4 4"/></svg>
+          </button>
+          <label class="field currency-field">
+            <span class="field-label" data-text="home">Home</span>
+            <input id="toCode" type="text" maxlength="3" list="currencyList" autocapitalize="characters" spellcheck="false" autocomplete="off" aria-label="Home currency">
+          </label>
+        </div>
+
+        <div class="rate-row">
+          <div class="rate-input-group">
+            <div class="rate-header">
+              <span class="field-label" data-text="lockedRate">Manual Rate</span>
+              <button id="flipRate" type="button" class="inline-link-btn" dir="ltr">1 JPY =</button>
+            </div>
+            <div class="rate-control" dir="ltr">
+              <span id="ratePrefix" class="rate-affix">1 JPY =</span>
+              <input id="rateInput" type="text" inputmode="decimal" autocomplete="off" aria-label="Exchange rate">
+              <span id="rateSuffix" class="rate-affix">TWD</span>
+            </div>
+          </div>
+          <button id="lockToggle" type="button" class="lock-btn" aria-pressed="true">
+            <svg id="lockIcon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            <span id="lockLabel" data-text="locked">Locked</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="fee-row">
+        <label class="field num-field">
+          <span class="field-label" data-text="cardFee">Card Fee %</span>
+          <input id="feeInput" type="number" step="0.1" min="0" max="20" inputmode="decimal" dir="ltr" aria-label="Foreign card fee percent">
+        </label>
+        <label class="field num-field">
+          <span class="field-label" data-text="cashback">Cashback %</span>
+          <input id="cashbackInput" type="number" step="0.1" min="0" max="20" inputmode="decimal" dir="ltr" aria-label="Card cashback percent">
+        </label>
+        <div class="verdict-box" id="verdictBox">
+          <span class="field-label" data-text="cardVsCash">Card vs Cash</span>
+          <strong id="verdictText" dir="ltr">+1.50%</strong>
+          <small id="verdictSub"></small>
+        </div>
+      </div>
+
+      <div class="preset-row">
+        <span class="field-label" data-text="presets">Quick presets</span>
+        <div id="presetList" class="preset-strip" dir="ltr"></div>
+      </div>
+    </section>
+
+    <section class="panel calc-panel" aria-label="Quick amount calculator">
+      <div class="calc-top">
+        <div class="calc-dir-toggle" role="tablist" aria-label="Calculator direction">
+          <button id="calcFromBtn" type="button" class="seg-btn active" role="tab" aria-selected="true" dir="ltr">JPY → TWD</button>
+          <button id="calcToBtn" type="button" class="seg-btn" role="tab" aria-selected="false" dir="ltr">TWD → JPY</button>
+        </div>
+        <div class="tax-pills" role="group" aria-label="Tax adjustment">
+          <button id="tax0" type="button" class="pill-btn active" data-tax="0" dir="ltr">0%</button>
+          <button id="tax8" type="button" class="pill-btn" data-tax="8" dir="ltr">-8%</button>
+          <button id="tax10" type="button" class="pill-btn" data-tax="10" dir="ltr">-10%</button>
+        </div>
+      </div>
+      <div class="calc-body">
+        <div class="calc-input-wrap" dir="ltr">
+          <span id="calcCurrency" class="calc-code">JPY</span>
+          <input id="calcInput" type="text" inputmode="decimal" autocomplete="off" placeholder="1200 + 500" aria-label="Amount or sum">
+          <button id="calcClear" type="button" class="ghost-icon-btn" aria-label="Clear amount">×</button>
+        </div>
+        <div class="calc-result-wrap">
+          <div class="calc-main-out">
+            <span class="muted-note" id="calcCashLabel" data-text="cash">Cash</span>
+            <output id="calcCashOut" dir="ltr">—</output>
+          </div>
+          <div class="calc-sub-outs">
+            <span><span data-text="cardCharged">Card</span> <b id="calcCardOut" dir="ltr">—</b></span>
+            <span id="calcNetWrap"><span data-text="afterCashback">After cb</span> <b id="calcNetOut" dir="ltr">—</b></span>
+          </div>
+        </div>
+        <div class="calc-actions">
+          <button id="pinAmount" type="button" class="secondary-btn" data-text="pinToTable">Pin price</button>
+          <button id="copyCalc" type="button" class="primary-btn" data-text="copy">Copy</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel table-panel" aria-label="Cheat sheet tables">
+      <div class="table-toolbar">
+        <div class="mobile-sheet-tabs" role="tablist" aria-label="Table direction">
+          <button id="tabForeign" type="button" class="seg-btn active" role="tab" aria-selected="true" dir="ltr">JPY → TWD</button>
+          <button id="tabHome" type="button" class="seg-btn" role="tab" aria-selected="false" dir="ltr">TWD → JPY</button>
+        </div>
+        <div class="table-actions">
+          <button id="resetSteps" type="button" class="chip-btn" data-text="resetPinned" hidden>Clear pins</button>
+          <button id="copyTable" type="button" class="chip-btn">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span data-text="copySheet">Copy sheet</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sheets-grid">
+        <article id="sheetForeign" class="sheet-card">
+          <header class="sheet-head">
+            <h2 id="sheetForeignTitle" dir="ltr">JPY → TWD</h2>
+            <span class="sheet-sub" data-text="checkoutGuide">Checkout</span>
+          </header>
+          <div class="sheet-scroll">
+            <table class="rate-table">
+              <thead>
+                <tr>
+                  <th scope="col" id="thFrom" dir="ltr">JPY</th>
+                  <th scope="col" data-text="cash">Cash</th>
+                  <th scope="col" id="thCard" data-text="cardCol">Card + Fee</th>
+                  <th scope="col" id="thNet" data-text="netCol" hidden>Net</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyForeign"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article id="sheetHome" class="sheet-card">
+          <header class="sheet-head">
+            <h2 id="sheetHomeTitle" dir="ltr">TWD → JPY</h2>
+            <span class="sheet-sub" data-text="budgetGuide">Budget</span>
+          </header>
+          <div class="sheet-scroll">
+            <table class="rate-table">
+              <thead>
+                <tr>
+                  <th scope="col" id="thHome" dir="ltr">TWD</th>
+                  <th scope="col" data-text="cash">Cash</th>
+                  <th scope="col" id="thHomeCard" data-text="cardCol">Card + Fee</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyHome"></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <p class="disclaimer" data-text="disclaimer">Offline reference only. Final card charges follow your bank’s settlement rate and terms.</p>
+
+    <datalist id="currencyList">
+      <option value="JPY"></option>
+      <option value="TWD"></option>
+      <option value="KRW"></option>
+      <option value="USD"></option>
+      <option value="EUR"></option>
+      <option value="THB"></option>
+      <option value="GBP"></option>
+      <option value="HKD"></option>
+      <option value="SGD"></option>
+      <option value="CNY"></option>
+      <option value="AUD"></option>
+      <option value="CAD"></option>
+      <option value="CHF"></option>
+      <option value="VND"></option>
+      <option value="MYR"></option>
+      <option value="PHP"></option>
+      <option value="IDR"></option>
+      <option value="NZD"></option>
+    </datalist>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <section class="dialog-block">
+      <button id="shareFromHelp" type="button" class="dialog-btn primary-outline" data-text="shareCardLink">Copy shareable card link</button>
+      <p class="dialog-note" data-text="guideIntro"></p>
+      <p class="dialog-note" data-text="formulaNote"></p>
+    </section>
+
+    <section class="dialog-block">
+      <h3 data-text="backupTitle">Backup &amp; restore</h3>
+      <div class="backup-actions">
+        <button id="exportJson" type="button" class="dialog-btn" data-text="exportJson">Export JSON</button>
+        <button id="importJsonBtn" type="button" class="dialog-btn" data-text="importJson">Import JSON</button>
+        <input id="importJsonFile" type="file" accept=".json,application/json" hidden>
+      </div>
+      <p class="dialog-note" data-text="backupHint"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=fx-pocket-cheat&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English",
+    "appName": "FX Pocket Cheat",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "clear": "Clear",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "newCard": "New",
+    "share": "Share",
+    "delete": "Delete",
+    "foreign": "Foreign",
+    "home": "Home",
+    "lockedRate": "Manual rate",
+    "locked": "Locked",
+    "unlocked": "Unlocked",
+    "cardFee": "Card fee %",
+    "cashback": "Cashback %",
+    "cardVsCash": "Card vs cash",
+    "cardMore": "Card costs {pct}% more",
+    "cardSaves": "Card saves {pct}%",
+    "cardSame": "Roughly equal to cash",
+    "presets": "Presets",
+    "cash": "Cash",
+    "cardCharged": "Card",
+    "afterCashback": "Net",
+    "pinToTable": "Pin price",
+    "copy": "Copy",
+    "resetPinned": "Clear pins",
+    "copySheet": "Copy sheet",
+    "checkoutGuide": "Checkout",
+    "budgetGuide": "Budget",
+    "cardCol": "Card + fee",
+    "netCol": "After cb",
+    "disclaimer": "Offline reference only. Final card charges follow your bank’s settlement rate and terms.",
+    "shareCardLink": "Copy shareable card link",
+    "guideIntro": "Lock your exchange rate before heading offline. The tables update automatically so you can glance at prices while shopping without typing every number.",
+    "formulaNote": "Card charged = cash equivalent × (1 + fee%). Net after cashback = card charged × (1 − cashback%). Tax pills (−8% / −10%) adjust the quick calculator input.",
+    "backupTitle": "Backup & restore",
+    "exportJson": "Export JSON",
+    "importJson": "Import JSON",
+    "backupHint": "All cards stay on this device only. Export a JSON file anytime to back up or move cards to another phone.",
+    "defaultCardName": "Trip card",
+    "newCardLabel": "New card",
+    "copied": "Copied",
+    "linkCopied": "Card link copied",
+    "sheetCopied": "Cheat sheet copied",
+    "copyFailed": "Copy failed",
+    "pinnedAdded": "Pinned to table",
+    "pinnedRemoved": "Pin removed",
+    "pinsCleared": "Pinned prices cleared",
+    "cardDeleted": "Card deleted",
+    "needOneCard": "Keep at least one card",
+    "exported": "Backup exported",
+    "imported": "Backup restored",
+    "importFailed": "Invalid backup file",
+    "invalidRate": "Enter a valid positive rate",
+    "clearAmount": "Clear amount",
+    "swapLabel": "Swap currencies",
+    "updatedAt": "Saved {time}",
+    "pinLimit": "Up to 12 pinned prices",
+    "sharedLoaded": "Opened shared card",
+    "sharedBadge": "Shared"
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "appName": "出國血拚匯率速查卡",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "feedback": "回報問題／建議／敲碗",
+    "clear": "清除",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "newCard": "新增",
+    "share": "分享",
+    "delete": "刪除",
+    "foreign": "外幣",
+    "home": "本幣",
+    "lockedRate": "手動匯率",
+    "locked": "已鎖定",
+    "unlocked": "可編輯",
+    "cardFee": "刷卡手續費 %",
+    "cashback": "刷卡回饋 %",
+    "cardVsCash": "刷卡 vs 現金",
+    "cardMore": "刷卡約多 {pct}%",
+    "cardSaves": "刷卡省約 {pct}%",
+    "cardSame": "與現金幾乎打平",
+    "presets": "常用組合",
+    "cash": "現金",
+    "cardCharged": "刷卡",
+    "afterCashback": "扣回饋",
+    "pinToTable": "釘選價位",
+    "copy": "複製",
+    "resetPinned": "清除釘選",
+    "copySheet": "複製整表",
+    "checkoutGuide": "結帳速查",
+    "budgetGuide": "預算反推",
+    "cardCol": "刷卡含費",
+    "netCol": "扣回饋後",
+    "disclaimer": "僅供離線速查參考，實際請款以發卡銀行結帳日匯率與條款為準。",
+    "shareCardLink": "複製此卡分享連結",
+    "guideIntro": "出國前先鎖定手動匯率，沒網路也能一秒看懂常用價位的現金與刷卡差額，逛街結帳不必一直按計算機。",
+    "formulaNote": "刷卡金額＝現金約當×(1＋手續費%)；扣回饋後＝刷卡金額×(1−回饋%)。上方 -8% / -10% 可在快速換算時預估退稅後價格。",
+    "backupTitle": "備份與還原",
+    "exportJson": "匯出 JSON",
+    "importJson": "匯入 JSON",
+    "backupHint": "所有匯率卡僅儲存在本機瀏覽器，絕不上傳。可隨時匯出 JSON 備份或轉移到新手機。",
+    "defaultCardName": "日本旅途",
+    "newCardLabel": "新旅途卡",
+    "copied": "已複製",
+    "linkCopied": "已複製分享連結",
+    "sheetCopied": "已複製整張速查表",
+    "copyFailed": "複製失敗",
+    "pinnedAdded": "已釘選到速查表",
+    "pinnedRemoved": "已移除釘選",
+    "pinsCleared": "已清除所有釘選",
+    "cardDeleted": "已刪除旅途卡",
+    "needOneCard": "至少需保留一張卡片",
+    "exported": "已匯出備份檔",
+    "imported": "已還原備份資料",
+    "importFailed": "備份檔格式不正確",
+    "invalidRate": "請輸入大於 0 的有效匯率",
+    "clearAmount": "清除金額",
+    "swapLabel": "對調幣別",
+    "updatedAt": "更新於 {time}",
+    "pinLimit": "最多釘選 12 個價位",
+    "sharedLoaded": "已載入分享的匯率卡",
+    "sharedBadge": "分享"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "appName": "出国购物汇率速查卡",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "feedback": "反馈问题／建议／许愿",
+    "clear": "清除",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "newCard": "新建",
+    "share": "分享",
+    "delete": "删除",
+    "foreign": "外币",
+    "home": "本币",
+    "lockedRate": "手动汇率",
+    "locked": "已锁定",
+    "unlocked": "可编辑",
+    "cardFee": "刷卡手续费 %",
+    "cashback": "刷卡返现 %",
+    "cardVsCash": "刷卡 vs 现金",
+    "cardMore": "刷卡约多 {pct}%",
+    "cardSaves": "刷卡省约 {pct}%",
+    "cardSame": "与现金基本持平",
+    "presets": "常用组合",
+    "cash": "现金",
+    "cardCharged": "刷卡",
+    "afterCashback": "扣返现",
+    "pinToTable": "置顶价位",
+    "copy": "复制",
+    "resetPinned": "清除置顶",
+    "copySheet": "复制整表",
+    "checkoutGuide": "结账速查",
+    "budgetGuide": "预算反推",
+    "cardCol": "刷卡含费",
+    "netCol": "扣返现后",
+    "disclaimer": "仅供离线速查参考，实际入账以发卡银行结算汇率和条款为准。",
+    "shareCardLink": "复制此卡分享链接",
+    "guideIntro": "出国前锁定手动汇率，离线也能一眼看清常用价位的现金与刷卡差额，无需反复按计算器。",
+    "formulaNote": "刷卡金额＝现金折算×(1＋手续费%)；扣返现后＝刷卡金额×(1−返现%)。上方 -8% / -10% 可用于快速估算退税后价格。",
+    "backupTitle": "备份与恢复",
+    "exportJson": "导出 JSON",
+    "importJson": "导入 JSON",
+    "backupHint": "所有卡片仅保存在本机浏览器，绝不上传。可随时导出 JSON 备份。",
+    "defaultCardName": "日本行程",
+    "newCardLabel": "新汇率卡",
+    "copied": "已复制",
+    "linkCopied": "已复制分享链接",
+    "sheetCopied": "已复制整张速查表",
+    "copyFailed": "复制失败",
+    "pinnedAdded": "已置顶到速查表",
+    "pinnedRemoved": "已移除置顶",
+    "pinsCleared": "已清除所有置顶",
+    "cardDeleted": "已删除卡片",
+    "needOneCard": "至少需保留一张卡片",
+    "exported": "已导出备份",
+    "imported": "已恢复备份",
+    "importFailed": "备份文件格式无效",
+    "invalidRate": "请输入大于 0 的有效汇率",
+    "clearAmount": "清除金额",
+    "swapLabel": "对调币种",
+    "updatedAt": "更新于 {time}",
+    "pinLimit": "最多置顶 12 个价位",
+    "sharedLoaded": "已加载分享的汇率卡",
+    "sharedBadge": "分享"
+  },
+  "ja": {
+    "name": "日本語",
+    "appName": "旅行レート早見カード",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "feedback": "不具合報告・ご提案・リクエスト",
+    "clear": "クリア",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "newCard": "新規",
+    "share": "共有",
+    "delete": "削除",
+    "foreign": "外貨",
+    "home": "自国通貨",
+    "lockedRate": "固定レート",
+    "locked": "ロック中",
+    "unlocked": "編集可",
+    "cardFee": "手数料 %",
+    "cashback": "還元 %",
+    "cardVsCash": "カード比較",
+    "cardMore": "カード +{pct}%",
+    "cardSaves": "カード -{pct}%",
+    "cardSame": "現金と同等",
+    "presets": "プリセット",
+    "cash": "現金",
+    "cardCharged": "カード",
+    "afterCashback": "実質",
+    "pinToTable": "表に固定",
+    "copy": "コピー",
+    "resetPinned": "固定解除",
+    "copySheet": "表をコピー",
+    "checkoutGuide": "会計早見",
+    "budgetGuide": "予算逆算",
+    "cardCol": "手数料込",
+    "netCol": "還元後",
+    "disclaimer": "オフライン参照用です。実際の請求額はカード会社の決済レートに従います。",
+    "shareCardLink": "共有リンクをコピー",
+    "guideIntro": "手動レートを固定すると、オフラインでもよくある価格の現金・カード差額を一覧で確認できます。",
+    "formulaNote": "カード請求＝現金換算×(1＋手数料%)。還元後＝カード請求×(1−還元%)。-8% / -10% は免税計算に便利です。",
+    "backupTitle": "バックアップと復元",
+    "exportJson": "JSON 出力",
+    "importJson": "JSON 読込",
+    "backupHint": "データは端末内のみに保存されます。JSON でバックアップできます。",
+    "defaultCardName": "旅行カード",
+    "newCardLabel": "新しいカード",
+    "copied": "コピーしました",
+    "linkCopied": "リンクをコピーしました",
+    "sheetCopied": "早見表をコピーしました",
+    "copyFailed": "コピー失敗",
+    "pinnedAdded": "表に固定しました",
+    "pinnedRemoved": "固定を外しました",
+    "pinsCleared": "固定を解除しました",
+    "cardDeleted": "カードを削除しました",
+    "needOneCard": "カードを1枚以上残してください",
+    "exported": "JSON を保存しました",
+    "imported": "バックアップを復元しました",
+    "importFailed": "無効な JSON ファイルです",
+    "invalidRate": "正のレートを入力してください",
+    "clearAmount": "金額を消去",
+    "swapLabel": "通貨を入れ替え",
+    "updatedAt": "保存 {time}",
+    "pinLimit": "固定は最大12件です",
+    "sharedLoaded": "共有カードを読み込みました",
+    "sharedBadge": "共有"
+  },
+  "ko": {
+    "name": "한국어",
+    "appName": "해외쇼핑 환율 요약카드",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청",
+    "clear": "초기화",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "newCard": "새 카드",
+    "share": "공유",
+    "delete": "삭제",
+    "foreign": "외화",
+    "home": "기준통화",
+    "lockedRate": "수동 환율",
+    "locked": "잠김",
+    "unlocked": "편집 가능",
+    "cardFee": "수수료 %",
+    "cashback": "캐시백 %",
+    "cardVsCash": "카드 vs 현금",
+    "cardMore": "카드 +{pct}%",
+    "cardSaves": "카드 -{pct}%",
+    "cardSame": "현금과 비슷",
+    "presets": "빠른 설정",
+    "cash": "현금",
+    "cardCharged": "카드",
+    "afterCashback": "체감가",
+    "pinToTable": "표에 고정",
+    "copy": "복사",
+    "resetPinned": "고정 해제",
+    "copySheet": "표 복사",
+    "checkoutGuide": "결제 요약",
+    "budgetGuide": "예산 역산",
+    "cardCol": "수수료 포함",
+    "netCol": "혜택 적용",
+    "disclaimer": "오프라인 참고용이며 실제 결제액은 카드사 정산 환율에 따릅니다.",
+    "shareCardLink": "카드 공유 링크 복사",
+    "guideIntro": "수동 환율을 잠가두면 오프라인에서도 자주 보는 금액의 현금·카드 차이를 바로 확인할 수 있습니다.",
+    "formulaNote": "카드 결제=현금 환산×(1+수수료%). 혜택 후=카드×(1−캐시백%). -8%/-10%는 면세 계산용입니다.",
+    "backupTitle": "백업 및 복원",
+    "exportJson": "JSON 내보내기",
+    "importJson": "JSON 가져오기",
+    "backupHint": "모든 카드는 이 기기에만 저장됩니다. JSON으로 백업할 수 있습니다.",
+    "defaultCardName": "여행 카드",
+    "newCardLabel": "새 카드",
+    "copied": "복사됨",
+    "linkCopied": "공유 링크 복사됨",
+    "sheetCopied": "요약표 복사됨",
+    "copyFailed": "복사 실패",
+    "pinnedAdded": "표에 고정됨",
+    "pinnedRemoved": "고정 해제됨",
+    "pinsCleared": "모든 고정 해제됨",
+    "cardDeleted": "카드 삭제됨",
+    "needOneCard": "최소 1장의 카드를 유지하세요",
+    "exported": "백업 내보냄",
+    "imported": "백업 복원됨",
+    "importFailed": "유효하지 않은 파일",
+    "invalidRate": "0보다 큰 환율을 입력하세요",
+    "clearAmount": "금액 지우기",
+    "swapLabel": "통화 바꾸기",
+    "updatedAt": "저장 {time}",
+    "pinLimit": "최대 12개까지 고정 가능",
+    "sharedLoaded": "공유 카드를 불러왔습니다",
+    "sharedBadge": "공유"
+  },
+  "es": {
+    "name": "Español",
+    "appName": "Tabla rápida de divisas",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "feedback": "Reportar problema / sugerencia / idea",
+    "clear": "Borrar",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "newCard": "Nueva",
+    "share": "Compartir",
+    "delete": "Eliminar",
+    "foreign": "Extranjera",
+    "home": "Local",
+    "lockedRate": "Tasa manual",
+    "locked": "Bloqueada",
+    "unlocked": "Editable",
+    "cardFee": "Comisión %",
+    "cashback": "Reembolso %",
+    "cardVsCash": "Tarjeta vs efectivo",
+    "cardMore": "Tarjeta +{pct}%",
+    "cardSaves": "Ahorras {pct}%",
+    "cardSame": "Igual que efectivo",
+    "presets": "Ajustes rápidos",
+    "cash": "Efectivo",
+    "cardCharged": "Tarjeta",
+    "afterCashback": "Neto",
+    "pinToTable": "Fijar precio",
+    "copy": "Copiar",
+    "resetPinned": "Quitar fijados",
+    "copySheet": "Copiar tabla",
+    "checkoutGuide": "Compra",
+    "budgetGuide": "Presupuesto",
+    "cardCol": "Con comisión",
+    "netCol": "Neto",
+    "disclaimer": "Referencia sin conexión. El cargo final depende del banco.",
+    "shareCardLink": "Copiar enlace de la tarjeta",
+    "guideIntro": "Bloquea una tasa manual para consultar precios habituales y comisiones sin conexión.",
+    "formulaNote": "Tarjeta = efectivo × (1 + comisión%). Neto = tarjeta × (1 − reembolso%).",
+    "backupTitle": "Copia y restauración",
+    "exportJson": "Exportar JSON",
+    "importJson": "Importar JSON",
+    "backupHint": "Los datos solo se guardan en este dispositivo.",
+    "defaultCardName": "Viaje",
+    "newCardLabel": "Nueva tarjeta",
+    "copied": "Copiado",
+    "linkCopied": "Enlace copiado",
+    "sheetCopied": "Tabla copiada",
+    "copyFailed": "Error al copiar",
+    "pinnedAdded": "Precio fijado",
+    "pinnedRemoved": "Precio quitado",
+    "pinsCleared": "Fijados borrados",
+    "cardDeleted": "Tarjeta eliminada",
+    "needOneCard": "Conserva al menos una tarjeta",
+    "exported": "Copia exportada",
+    "imported": "Copia restaurada",
+    "importFailed": "Archivo inválido",
+    "invalidRate": "Introduce una tasa positiva",
+    "clearAmount": "Borrar monto",
+    "swapLabel": "Intercambiar divisas",
+    "updatedAt": "Guardado {time}",
+    "pinLimit": "Máximo 12 precios fijados",
+    "sharedLoaded": "Tarjeta compartida abierta",
+    "sharedBadge": "Compartida"
+  },
+  "pt": {
+    "name": "Português",
+    "appName": "Tabela rápida de câmbio",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "feedback": "Relatar problema / sugestão / ideia",
+    "clear": "Limpar",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "newCard": "Nova",
+    "share": "Compartilhar",
+    "delete": "Excluir",
+    "foreign": "Estrangeira",
+    "home": "Local",
+    "lockedRate": "Taxa manual",
+    "locked": "Travada",
+    "unlocked": "Editável",
+    "cardFee": "Taxa cartão %",
+    "cashback": "Cashback %",
+    "cardVsCash": "Cartão vs dinheiro",
+    "cardMore": "Cartão +{pct}%",
+    "cardSaves": "Economia {pct}%",
+    "cardSame": "Igual ao dinheiro",
+    "presets": "Atalhos",
+    "cash": "Dinheiro",
+    "cardCharged": "Cartão",
+    "afterCashback": "Líquido",
+    "pinToTable": "Fixar valor",
+    "copy": "Copiar",
+    "resetPinned": "Limpar fixos",
+    "copySheet": "Copiar tabela",
+    "checkoutGuide": "Compra",
+    "budgetGuide": "Orçamento",
+    "cardCol": "Com taxa",
+    "netCol": "Líquido",
+    "disclaimer": "Referência offline. O valor final segue a taxa do banco.",
+    "shareCardLink": "Copiar link do cartão",
+    "guideIntro": "Trave uma taxa manual para ver preços e taxas de cartão sem internet.",
+    "formulaNote": "Cartão = dinheiro × (1 + taxa%). Líquido = cartão × (1 − cashback%).",
+    "backupTitle": "Backup e restauração",
+    "exportJson": "Exportar JSON",
+    "importJson": "Importar JSON",
+    "backupHint": "Tudo fica salvo apenas neste aparelho.",
+    "defaultCardName": "Viagem",
+    "newCardLabel": "Novo cartão",
+    "copied": "Copiado",
+    "linkCopied": "Link copiado",
+    "sheetCopied": "Tabela copiada",
+    "copyFailed": "Falha ao copiar",
+    "pinnedAdded": "Valor fixado",
+    "pinnedRemoved": "Valor removido",
+    "pinsCleared": "Fixos limpos",
+    "cardDeleted": "Cartão excluído",
+    "needOneCard": "Mantenha ao menos um cartão",
+    "exported": "Backup exportado",
+    "imported": "Backup restaurado",
+    "importFailed": "Arquivo inválido",
+    "invalidRate": "Digite uma taxa positiva",
+    "clearAmount": "Limpar valor",
+    "swapLabel": "Inverter moedas",
+    "updatedAt": "Salvo {time}",
+    "pinLimit": "Máximo de 12 valores",
+    "sharedLoaded": "Cartão compartilhado aberto",
+    "sharedBadge": "Compartilhado"
+  },
+  "fr": {
+    "name": "Français",
+    "appName": "Aide-mémoire de change",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "feedback": "Signaler un bug / suggestion / idée",
+    "clear": "Effacer",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "newCard": "Nouveau",
+    "share": "Partager",
+    "delete": "Supprimer",
+    "foreign": "Devise",
+    "home": "Locale",
+    "lockedRate": "Taux manuel",
+    "locked": "Verrouillé",
+    "unlocked": "Modifiable",
+    "cardFee": "Frais carte %",
+    "cashback": "Cashback %",
+    "cardVsCash": "Carte vs espèces",
+    "cardMore": "Carte +{pct}%",
+    "cardSaves": "Gain {pct}%",
+    "cardSame": "Équivalent",
+    "presets": "Préréglages",
+    "cash": "Espèces",
+    "cardCharged": "Carte",
+    "afterCashback": "Net",
+    "pinToTable": "Épingler",
+    "copy": "Copier",
+    "resetPinned": "Effacer épingles",
+    "copySheet": "Copier tableau",
+    "checkoutGuide": "Caisse",
+    "budgetGuide": "Budget",
+    "cardCol": "Avec frais",
+    "netCol": "Net",
+    "disclaimer": "Référence hors ligne. Le montant final dépend de votre banque.",
+    "shareCardLink": "Copier le lien de la carte",
+    "guideIntro": "Verrouillez un taux manuel pour consulter vos prix hors ligne sans calculatrice.",
+    "formulaNote": "Carte = espèces × (1 + frais%). Net = carte × (1 − cashback%).",
+    "backupTitle": "Sauvegarde",
+    "exportJson": "Exporter JSON",
+    "importJson": "Importer JSON",
+    "backupHint": "Toutes les cartes restent uniquement sur cet appareil.",
+    "defaultCardName": "Voyage",
+    "newCardLabel": "Nouvelle carte",
+    "copied": "Copié",
+    "linkCopied": "Lien copié",
+    "sheetCopied": "Tableau copié",
+    "copyFailed": "Échec de copie",
+    "pinnedAdded": "Prix épinglé",
+    "pinnedRemoved": "Épingle retirée",
+    "pinsCleared": "Épingles effacées",
+    "cardDeleted": "Carte supprimée",
+    "needOneCard": "Gardez au moins une carte",
+    "exported": "Sauvegarde exportée",
+    "imported": "Sauvegarde restaurée",
+    "importFailed": "Fichier invalide",
+    "invalidRate": "Entrez un taux positif",
+    "clearAmount": "Effacer",
+    "swapLabel": "Inverser les devises",
+    "updatedAt": "Enreg. {time}",
+    "pinLimit": "12 prix épinglés max.",
+    "sharedLoaded": "Carte partagée chargée",
+    "sharedBadge": "Partagée"
+  },
+  "de": {
+    "name": "Deutsch",
+    "appName": "Währungs-Spickzettel",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "feedback": "Problem melden / Vorschlag / Wunsch",
+    "clear": "Löschen",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "newCard": "Neu",
+    "share": "Teilen",
+    "delete": "Löschen",
+    "foreign": "Fremdwährung",
+    "home": "Heimwährung",
+    "lockedRate": "Manueller Kurs",
+    "locked": "Gesperrt",
+    "unlocked": "Offen",
+    "cardFee": "Kartengebühr %",
+    "cashback": "Cashback %",
+    "cardVsCash": "Karte vs. Bar",
+    "cardMore": "Karte +{pct}%",
+    "cardSaves": "Spart {pct}%",
+    "cardSame": "Wie Bargeld",
+    "presets": "Vorlagen",
+    "cash": "Bar",
+    "cardCharged": "Karte",
+    "afterCashback": "Netto",
+    "pinToTable": "Anheften",
+    "copy": "Kopieren",
+    "resetPinned": "Lösen",
+    "copySheet": "Tabelle kopieren",
+    "checkoutGuide": "Kasse",
+    "budgetGuide": "Budget",
+    "cardCol": "Mit Gebühr",
+    "netCol": "Netto",
+    "disclaimer": "Nur zur Offline-Orientierung. Maßgeblich ist der Abrechnungskurs deiner Bank.",
+    "shareCardLink": "Kartenlink kopieren",
+    "guideIntro": "Sperre einen manuellen Kurs, um unterwegs ohne Netz Preise und Kartengebühren sofort zu vergleichen.",
+    "formulaNote": "Karte = Bar × (1 + Gebühr%). Netto = Karte × (1 − Cashback%).",
+    "backupTitle": "Sicherung",
+    "exportJson": "JSON exportieren",
+    "importJson": "JSON importieren",
+    "backupHint": "Alle Karten bleiben lokal auf diesem Gerät.",
+    "defaultCardName": "Reise",
+    "newCardLabel": "Neue Karte",
+    "copied": "Kopiert",
+    "linkCopied": "Link kopiert",
+    "sheetCopied": "Tabelle kopiert",
+    "copyFailed": "Kopieren fehlgeschlagen",
+    "pinnedAdded": "Angeheftet",
+    "pinnedRemoved": "Entfernt",
+    "pinsCleared": "Alle gelöst",
+    "cardDeleted": "Karte gelöscht",
+    "needOneCard": "Mindestens eine Karte behalten",
+    "exported": "Sicherung exportiert",
+    "imported": "Sicherung geladen",
+    "importFailed": "Ungültige Datei",
+    "invalidRate": "Gültigen Kurs > 0 eingeben",
+    "clearAmount": "Betrag leeren",
+    "swapLabel": "Währungen tauschen",
+    "updatedAt": "Gespeichert {time}",
+    "pinLimit": "Maximal 12 Preise",
+    "sharedLoaded": "Geteilte Karte geöffnet",
+    "sharedBadge": "Geteilt"
+  },
+  "it": {
+    "name": "Italiano",
+    "appName": "Tabella rapida cambi",
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "feedback": "Segnala problema / suggerimento / idea",
+    "clear": "Azzera",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "newCard": "Nuova",
+    "share": "Condividi",
+    "delete": "Elimina",
+    "foreign": "Estera",
+    "home": "Locale",
+    "lockedRate": "Tasso manuale",
+    "locked": "Bloccato",
+    "unlocked": "Modificabile",
+    "cardFee": "Comm. carta %",
+    "cashback": "Cashback %",
+    "cardVsCash": "Carta vs contanti",
+    "cardMore": "Carta +{pct}%",
+    "cardSaves": "Risparmi {pct}%",
+    "cardSame": "Come contanti",
+    "presets": "Preset",
+    "cash": "Contanti",
+    "cardCharged": "Carta",
+    "afterCashback": "Netto",
+    "pinToTable": "Fissa",
+    "copy": "Copia",
+    "resetPinned": "Rimuovi fissi",
+    "copySheet": "Copia tabella",
+    "checkoutGuide": "Cassa",
+    "budgetGuide": "Budget",
+    "cardCol": "Con comm.",
+    "netCol": "Netto",
+    "disclaimer": "Solo riferimento offline. L’addebito reale dipende dalla banca.",
+    "shareCardLink": "Copia link scheda",
+    "guideIntro": "Blocca un tasso manuale per consultare prezzi e commissioni anche senza rete.",
+    "formulaNote": "Carta = contanti × (1 + comm.%). Netto = carta × (1 − cashback%).",
+    "backupTitle": "Backup",
+    "exportJson": "Esporta JSON",
+    "importJson": "Importa JSON",
+    "backupHint": "I dati restano solo su questo dispositivo.",
+    "defaultCardName": "Viaggio",
+    "newCardLabel": "Nuova scheda",
+    "copied": "Copiato",
+    "linkCopied": "Link copiato",
+    "sheetCopied": "Tabella copiata",
+    "copyFailed": "Copia fallita",
+    "pinnedAdded": "Prezzo fissato",
+    "pinnedRemoved": "Prezzo rimosso",
+    "pinsCleared": "Fissi rimossi",
+    "cardDeleted": "Scheda eliminata",
+    "needOneCard": "Mantieni almeno una scheda",
+    "exported": "Backup esportato",
+    "imported": "Backup ripristinato",
+    "importFailed": "File non valido",
+    "invalidRate": "Inserisci un tasso > 0",
+    "clearAmount": "Cancella",
+    "swapLabel": "Inverti valute",
+    "updatedAt": "Salvato {time}",
+    "pinLimit": "Massimo 12 prezzi",
+    "sharedLoaded": "Scheda condivisa aperta",
+    "sharedBadge": "Condivisa"
+  },
+  "ru": {
+    "name": "Русский",
+    "appName": "Шпаргалка по курсам валют",
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет доступных предыдущих версий.",
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
+    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "feedback": "Сообщить о проблеме / идея / пожелание",
+    "clear": "Сброс",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
+    "newCard": "Новая",
+    "share": "Поделиться",
+    "delete": "Удалить",
+    "foreign": "Иностранная",
+    "home": "Своя",
+    "lockedRate": "Ручной курс",
+    "locked": "Закреплён",
+    "unlocked": "Изменить",
+    "cardFee": "Комиссия %",
+    "cashback": "Кэшбэк %",
+    "cardVsCash": "Карта vs наличные",
+    "cardMore": "Карта +{pct}%",
+    "cardSaves": "Выгода {pct}%",
+    "cardSame": "Как наличные",
+    "presets": "Шаблоны",
+    "cash": "Наличные",
+    "cardCharged": "Карта",
+    "afterCashback": "Итог",
+    "pinToTable": "Закрепить",
+    "copy": "Копировать",
+    "resetPinned": "Снять все",
+    "copySheet": "Копировать таблицу",
+    "checkoutGuide": "Покупка",
+    "budgetGuide": "Бюджет",
+    "cardCol": "С комиссией",
+    "netCol": "Итог",
+    "disclaimer": "Справочно офлайн. Итог зависит от курса вашего банка.",
+    "shareCardLink": "Скопировать ссылку",
+    "guideIntro": "Закрепите курс вручную и смотрите цены без интернета.",
+    "formulaNote": "Карта = наличные × (1 + комиссия%). Итог = карта × (1 − кэшбэк%).",
+    "backupTitle": "Резервная копия",
+    "exportJson": "Экспорт JSON",
+    "importJson": "Импорт JSON",
+    "backupHint": "Карточки хранятся только на этом устройстве.",
+    "defaultCardName": "Поездка",
+    "newCardLabel": "Новая карта",
+    "copied": "Скопировано",
+    "linkCopied": "Ссылка скопирована",
+    "sheetCopied": "Таблица скопирована",
+    "copyFailed": "Ошибка копирования",
+    "pinnedAdded": "Добавлено в таблицу",
+    "pinnedRemoved": "Удалено",
+    "pinsCleared": "Закрепы очищены",
+    "cardDeleted": "Карта удалена",
+    "needOneCard": "Оставьте хотя бы одну карту",
+    "exported": "Копия сохранена",
+    "imported": "Копия загружена",
+    "importFailed": "Неверный файл",
+    "invalidRate": "Введите курс > 0",
+    "clearAmount": "Очистить",
+    "swapLabel": "Поменять валюты",
+    "updatedAt": "Сохр. {time}",
+    "pinLimit": "Максимум 12 цен",
+    "sharedLoaded": "Открыта общая карта",
+    "sharedBadge": "Общая"
+  },
+  "tr": {
+    "name": "Türkçe",
+    "appName": "Döviz Hızlı Tablosu",
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
+    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği",
+    "clear": "Sıfırla",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
+    "newCard": "Yeni",
+    "share": "Paylaş",
+    "delete": "Sil",
+    "foreign": "Yabancı",
+    "home": "Yerel",
+    "lockedRate": "Manuel kur",
+    "locked": "Kilitli",
+    "unlocked": "Açık",
+    "cardFee": "Komisyon %",
+    "cashback": "İade %",
+    "cardVsCash": "Kart vs nakit",
+    "cardMore": "Kart +{pct}%",
+    "cardSaves": "Kazanç {pct}%",
+    "cardSame": "Nakitle aynı",
+    "presets": "Hazır ayar",
+    "cash": "Nakit",
+    "cardCharged": "Kart",
+    "afterCashback": "Net",
+    "pinToTable": "Sabitle",
+    "copy": "Kopyala",
+    "resetPinned": "Temizle",
+    "copySheet": "Tabloyu kopyala",
+    "checkoutGuide": "Alışveriş",
+    "budgetGuide": "Bütçe",
+    "cardCol": "Komisyonlu",
+    "netCol": "Net",
+    "disclaimer": "Çevrimdışı referans. Kesin tutar bankanıza bağlıdır.",
+    "shareCardLink": "Kart bağlantısını kopyala",
+    "guideIntro": "Kuru kilitleyin ve internet olmadan fiyatları hızla görün.",
+    "formulaNote": "Kart = nakit × (1 + komisyon%). Net = kart × (1 − iade%).",
+    "backupTitle": "Yedekleme",
+    "exportJson": "JSON dışa aktar",
+    "importJson": "JSON içe aktar",
+    "backupHint": "Tüm kartlar yalnızca bu cihazda tutulur.",
+    "defaultCardName": "Seyahat",
+    "newCardLabel": "Yeni kart",
+    "copied": "Kopyalandı",
+    "linkCopied": "Bağlantı kopyalandı",
+    "sheetCopied": "Tablo kopyalandı",
+    "copyFailed": "Kopyalanamadı",
+    "pinnedAdded": "Sabitlendi",
+    "pinnedRemoved": "Kaldırıldı",
+    "pinsCleared": "Sabitler temizlendi",
+    "cardDeleted": "Kart silindi",
+    "needOneCard": "En az bir kart bırakın",
+    "exported": "Yedek dışa aktarıldı",
+    "imported": "Yedek geri yüklendi",
+    "importFailed": "Geçersiz dosya",
+    "invalidRate": "Geçerli bir kur girin",
+    "clearAmount": "Tutarı sil",
+    "swapLabel": "Para birimlerini değiştir",
+    "updatedAt": "Kayıt {time}",
+    "pinLimit": "En fazla 12 fiyat",
+    "sharedLoaded": "Paylaşılan kart açıldı",
+    "sharedBadge": "Paylaşılan"
+  },
+  "ar": {
+    "name": "العربية",
+    "appName": "بطاقة أسعار الصرف",
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
+    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية",
+    "clear": "مسح",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
+    "newCard": "جديدة",
+    "share": "مشاركة",
+    "delete": "حذف",
+    "foreign": "أجنبية",
+    "home": "محلية",
+    "lockedRate": "سعر يدوي",
+    "locked": "مقفَل",
+    "unlocked": "قابل للتعديل",
+    "cardFee": "رسوم البطاقة %",
+    "cashback": "استرداد %",
+    "cardVsCash": "البطاقة مقابل النقد",
+    "cardMore": "البطاقة +{pct}%",
+    "cardSaves": "توفير {pct}%",
+    "cardSame": "مطابق للنقد",
+    "presets": "إعدادات سريعة",
+    "cash": "نقدًا",
+    "cardCharged": "البطاقة",
+    "afterCashback": "الصافي",
+    "pinToTable": "تثبيت",
+    "copy": "نسخ",
+    "resetPinned": "مسح المثبّت",
+    "copySheet": "نسخ الجدول",
+    "checkoutGuide": "التسوق",
+    "budgetGuide": "الميزانية",
+    "cardCol": "مع الرسوم",
+    "netCol": "الصافي",
+    "disclaimer": "مرجع دون اتصال. المبلغ النهائي حسب البنك.",
+    "shareCardLink": "نسخ رابط البطاقة",
+    "guideIntro": "اثبّت سعر الصرف لمقارنة الأسعار والرسوم دون اتصال.",
+    "formulaNote": "البطاقة = النقد × (1 + الرسوم%). الصافي = البطاقة × (1 − الاسترداد%).",
+    "backupTitle": "النسخ الاحتياطي",
+    "exportJson": "تصدير JSON",
+    "importJson": "استيراد JSON",
+    "backupHint": "تُحفظ البطاقات على هذا الجهاز فقط.",
+    "defaultCardName": "رحلة",
+    "newCardLabel": "بطاقة جديدة",
+    "copied": "تم النسخ",
+    "linkCopied": "تم نسخ الرابط",
+    "sheetCopied": "تم نسخ الجدول",
+    "copyFailed": "فشل النسخ",
+    "pinnedAdded": "تم التثبيت",
+    "pinnedRemoved": "تمت الإزالة",
+    "pinsCleared": "تم مسح المثبّت",
+    "cardDeleted": "تم حذف البطاقة",
+    "needOneCard": "اترك بطاقة واحدة على الأقل",
+    "exported": "تم التصدير",
+    "imported": "تمت الاستعادة",
+    "importFailed": "ملف غير صالح",
+    "invalidRate": "أدخل سعرًا موجبًا",
+    "clearAmount": "مسح المبلغ",
+    "swapLabel": "تبديل العملات",
+    "updatedAt": "حُفظ {time}",
+    "pinLimit": "الحد الأقصى 12 سعرًا",
+    "sharedLoaded": "تم فتح البطاقة المشاركة",
+    "sharedBadge": "مشاركة"
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "appName": "विदेशी मुद्रा त्वरित कार्ड",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
+    "clear": "रीसेट",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "newCard": "नया",
+    "share": "शेयर",
+    "delete": "हटाएँ",
+    "foreign": "विदेशी",
+    "home": "स्थानीय",
+    "lockedRate": "मैनुअल दर",
+    "locked": "लॉक",
+    "unlocked": "संपादन",
+    "cardFee": "कार्ड शुल्क %",
+    "cashback": "कैशबैक %",
+    "cardVsCash": "कार्ड बनाम नकद",
+    "cardMore": "कार्ड +{pct}%",
+    "cardSaves": "बचत {pct}%",
+    "cardSame": "नकद के बराबर",
+    "presets": "प्रीसेट",
+    "cash": "नकद",
+    "cardCharged": "कार्ड",
+    "afterCashback": "शुद्ध",
+    "pinToTable": "पिन करें",
+    "copy": "कॉपी",
+    "resetPinned": "पिन हटाएँ",
+    "copySheet": "तालिका कॉपी",
+    "checkoutGuide": "खरीदारी",
+    "budgetGuide": "बजट",
+    "cardCol": "शुल्क सहित",
+    "netCol": "शुद्ध",
+    "disclaimer": "केवल ऑफ़लाइन संदर्भ। अंतिम शुल्क बैंक की दर पर निर्भर है।",
+    "shareCardLink": "कार्ड लिंक कॉपी करें",
+    "guideIntro": "दर लॉक करके बिना इंटरनेट कीमतें तुरंत देखें।",
+    "formulaNote": "कार्ड = नकद × (1 + शुल्क%)। शुद्ध = कार्ड × (1 − कैशबैक%)।",
+    "backupTitle": "बैकअप",
+    "exportJson": "JSON निर्यात",
+    "importJson": "JSON आयात",
+    "backupHint": "सारा डेटा केवल इसी डिवाइस पर रहता है।",
+    "defaultCardName": "यात्रा",
+    "newCardLabel": "नया कार्ड",
+    "copied": "कॉपी हो गया",
+    "linkCopied": "लिंक कॉपी हुआ",
+    "sheetCopied": "तालिका कॉपी हुई",
+    "copyFailed": "कॉपी विफल",
+    "pinnedAdded": "पिन किया गया",
+    "pinnedRemoved": "हटा दिया गया",
+    "pinsCleared": "पिन हटाए गए",
+    "cardDeleted": "कार्ड हटाया गया",
+    "needOneCard": "कम से कम एक कार्ड रखें",
+    "exported": "बैकअप निर्यात हुआ",
+    "imported": "बैकअप पुनर्स्थापित",
+    "importFailed": "अमान्य फ़ाइल",
+    "invalidRate": "मान्य दर दर्ज करें",
+    "clearAmount": "राशि हटाएँ",
+    "swapLabel": "मुद्रा बदलें",
+    "updatedAt": "सहेजा {time}",
+    "pinLimit": "अधिकतम 12 मूल्य",
+    "sharedLoaded": "शेयर कार्ड खुला",
+    "sharedBadge": "शेयर"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "appName": "মুদ্রা বিনিময় দ্রুত কার্ড",
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
+    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ",
+    "clear": "মুছুন",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "newCard": "নতুন",
+    "share": "শেয়ার",
+    "delete": "মুছুন",
+    "foreign": "বিদেশি",
+    "home": "নিজস্ব",
+    "lockedRate": "ম্যানুয়াল হার",
+    "locked": "লকড",
+    "unlocked": "সম্পাদনা",
+    "cardFee": "কার্ড ফি %",
+    "cashback": "ক্যাশব্যাক %",
+    "cardVsCash": "কার্ড বনাম নগদ",
+    "cardMore": "কার্ড +{pct}%",
+    "cardSaves": "সাশ্রয় {pct}%",
+    "cardSame": "নগদের সমান",
+    "presets": "প্রিসেট",
+    "cash": "নগদ",
+    "cardCharged": "কার্ড",
+    "afterCashback": "নিট",
+    "pinToTable": "পিন করুন",
+    "copy": "কপি",
+    "resetPinned": "পিন মুছুন",
+    "copySheet": "তালিকা কপি",
+    "checkoutGuide": "কেনাকাটা",
+    "budgetGuide": "বাজেট",
+    "cardCol": "ফি সহ",
+    "netCol": "নিট",
+    "disclaimer": "শুধু অফলাইন রেফারেন্স। চূড়ান্ত চার্জ ব্যাংকের হারে।",
+    "shareCardLink": "কার্ড লিংক কপি",
+    "guideIntro": "হার লক করে অফলাইনেই দাম ও কার্ড ফি দেখুন।",
+    "formulaNote": "কার্ড = নগদ × (1 + ফি%)। নিট = কার্ড × (1 − ক্যাশব্যাক%)।",
+    "backupTitle": "ব্যাকআপ",
+    "exportJson": "JSON রপ্তানি",
+    "importJson": "JSON আমদানি",
+    "backupHint": "সব কার্ড শুধু এই ডিভাইসেই সংরক্ষিত।",
+    "defaultCardName": "ভ্রমণ",
+    "newCardLabel": "নতুন কার্ড",
+    "copied": "কপি হয়েছে",
+    "linkCopied": "লিংক কপি হয়েছে",
+    "sheetCopied": "তালিকা কপি হয়েছে",
+    "copyFailed": "কপি ব্যর্থ",
+    "pinnedAdded": "পিন করা হয়েছে",
+    "pinnedRemoved": "পিন সরানো হয়েছে",
+    "pinsCleared": "সব পিন মুছে ফেলা হয়েছে",
+    "cardDeleted": "কার্ড মুছে ফেলা হয়েছে",
+    "needOneCard": "অন্তত একটি কার্ড রাখুন",
+    "exported": "ব্যাকআপ রপ্তানি হয়েছে",
+    "imported": "ব্যাকআপ পুনরুদ্ধার হয়েছে",
+    "importFailed": "অবৈধ ফাইল",
+    "invalidRate": "সঠিক হার লিখুন",
+    "clearAmount": "পরিমাণ মুছুন",
+    "swapLabel": "মুদ্রা বদলান",
+    "updatedAt": "সংরক্ষিত {time}",
+    "pinLimit": "সর্বোচ্চ ১২টি মূল্য",
+    "sharedLoaded": "শেয়ার করা কার্ড খোলা হয়েছে",
+    "sharedBadge": "শেয়ার"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "appName": "Kartu Cepat Kurs",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
+    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "feedback": "Laporkan masalah / saran / ide aplikasi",
+    "clear": "Hapus",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
+    "newCard": "Baru",
+    "share": "Bagikan",
+    "delete": "Hapus",
+    "foreign": "Asing",
+    "home": "Lokal",
+    "lockedRate": "Kurs manual",
+    "locked": "Terkunci",
+    "unlocked": "Ubah",
+    "cardFee": "Biaya kartu %",
+    "cashback": "Cashback %",
+    "cardVsCash": "Kartu vs tunai",
+    "cardMore": "Kartu +{pct}%",
+    "cardSaves": "Hemat {pct}%",
+    "cardSame": "Setara tunai",
+    "presets": "Preset",
+    "cash": "Tunai",
+    "cardCharged": "Kartu",
+    "afterCashback": "Bersih",
+    "pinToTable": "Sematkan",
+    "copy": "Salin",
+    "resetPinned": "Hapus sematan",
+    "copySheet": "Salin tabel",
+    "checkoutGuide": "Belanja",
+    "budgetGuide": "Anggaran",
+    "cardCol": "Dengan biaya",
+    "netCol": "Bersih",
+    "disclaimer": "Referensi offline. Tagihan akhir mengikuti kurs bank Anda.",
+    "shareCardLink": "Salin tautan kartu",
+    "guideIntro": "Kunci kurs manual agar mudah cek harga tanpa internet.",
+    "formulaNote": "Kartu = tunai × (1 + biaya%). Bersih = kartu × (1 − cashback%).",
+    "backupTitle": "Cadangkan",
+    "exportJson": "Ekspor JSON",
+    "importJson": "Impor JSON",
+    "backupHint": "Semua kartu hanya disimpan di perangkat ini.",
+    "defaultCardName": "Liburan",
+    "newCardLabel": "Kartu baru",
+    "copied": "Disalin",
+    "linkCopied": "Tautan disalin",
+    "sheetCopied": "Tabel disalin",
+    "copyFailed": "Gagal menyalin",
+    "pinnedAdded": "Disematkan",
+    "pinnedRemoved": "Dihapus",
+    "pinsCleared": "Sematan dihapus",
+    "cardDeleted": "Kartu dihapus",
+    "needOneCard": "Sisakan minimal satu kartu",
+    "exported": "Cadangan diekspor",
+    "imported": "Cadangan dipulihkan",
+    "importFailed": "File tidak valid",
+    "invalidRate": "Masukkan kurs positif",
+    "clearAmount": "Hapus nominal",
+    "swapLabel": "Tukar mata uang",
+    "updatedAt": "Tersimpan {time}",
+    "pinLimit": "Maksimal 12 harga",
+    "sharedLoaded": "Kartu bersama dibuka",
+    "sharedBadge": "Berbagi"
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "appName": "Bảng tra nhanh tỷ giá",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng",
+    "clear": "Xóa",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "newCard": "Mới",
+    "share": "Chia sẻ",
+    "delete": "Xóa",
+    "foreign": "Ngoại tệ",
+    "home": "Nội tệ",
+    "lockedRate": "Tỷ giá tay",
+    "locked": "Đã khóa",
+    "unlocked": "Sửa",
+    "cardFee": "Phí thẻ %",
+    "cashback": "Hoàn tiền %",
+    "cardVsCash": "Thẻ vs tiền mặt",
+    "cardMore": "Thẻ +{pct}%",
+    "cardSaves": "Tiết kiệm {pct}%",
+    "cardSame": "Gần bằng nhau",
+    "presets": "Mẫu nhanh",
+    "cash": "Tiền mặt",
+    "cardCharged": "Thẻ",
+    "afterCashback": "Thực trả",
+    "pinToTable": "Ghim giá",
+    "copy": "Sao chép",
+    "resetPinned": "Xóa ghim",
+    "copySheet": "Chép bảng",
+    "checkoutGuide": "Mua sắm",
+    "budgetGuide": "Ngân sách",
+    "cardCol": "Gồm phí",
+    "netCol": "Thực trả",
+    "disclaimer": "Chỉ tham khảo ngoại tuyến. Khoản thu thực tế theo ngân hàng.",
+    "shareCardLink": "Chép liên kết thẻ",
+    "guideIntro": "Khóa tỷ giá thủ công để tra nhanh giá và phí thẻ khi mất mạng.",
+    "formulaNote": "Thẻ = tiền mặt × (1 + phí%). Thực trả = thẻ × (1 − hoàn%).",
+    "backupTitle": "Sao lưu",
+    "exportJson": "Xuất JSON",
+    "importJson": "Nhập JSON",
+    "backupHint": "Dữ liệu chỉ lưu trên thiết bị này.",
+    "defaultCardName": "Du lịch",
+    "newCardLabel": "Thẻ mới",
+    "copied": "Đã sao chép",
+    "linkCopied": "Đã chép liên kết",
+    "sheetCopied": "Đã chép bảng",
+    "copyFailed": "Sao chép lỗi",
+    "pinnedAdded": "Đã ghim",
+    "pinnedRemoved": "Đã bỏ ghim",
+    "pinsCleared": "Đã xóa ghim",
+    "cardDeleted": "Đã xóa thẻ",
+    "needOneCard": "Giữ ít nhất một thẻ",
+    "exported": "Đã xuất sao lưu",
+    "imported": "Đã khôi phục",
+    "importFailed": "Tệp không hợp lệ",
+    "invalidRate": "Nhập tỷ giá dương",
+    "clearAmount": "Xóa số",
+    "swapLabel": "Đổi chiều",
+    "updatedAt": "Lưu {time}",
+    "pinLimit": "Tối đa 12 mức giá",
+    "sharedLoaded": "Đã mở thẻ chia sẻ",
+    "sharedBadge": "Chia sẻ"
+  },
+  "th": {
+    "name": "ไทย",
+    "appName": "การ์ดเทียบอัตราแลกเปลี่ยน",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่",
+    "clear": "ล้าง",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "newCard": "ใหม่",
+    "share": "แชร์",
+    "delete": "ลบ",
+    "foreign": "ต่างประเทศ",
+    "home": "ในประเทศ",
+    "lockedRate": "เรตกำหนดเอง",
+    "locked": "ล็อกอยู่",
+    "unlocked": "แก้ไขได้",
+    "cardFee": "ค่าธรรมเนียม %",
+    "cashback": "เงินคืน %",
+    "cardVsCash": "บัตร vs เงินสด",
+    "cardMore": "บัตร +{pct}%",
+    "cardSaves": "ประหยัด {pct}%",
+    "cardSame": "ใกล้เคียงเงินสด",
+    "presets": "ค่าลัด",
+    "cash": "เงินสด",
+    "cardCharged": "บัตร",
+    "afterCashback": "สุทธิ",
+    "pinToTable": "ปักหมุด",
+    "copy": "คัดลอก",
+    "resetPinned": "ล้างหมุด",
+    "copySheet": "คัดลอกตาราง",
+    "checkoutGuide": "จ่ายจริง",
+    "budgetGuide": "งบประมาณ",
+    "cardCol": "รวมค่าธรรมเนียม",
+    "netCol": "สุทธิ",
+    "disclaimer": "ใช้อ้างอิงออฟไลน์เท่านั้น ยอดจริงขึ้นอยู่กับธนาคารของคุณ",
+    "shareCardLink": "คัดลอกลิงก์การ์ด",
+    "guideIntro": "ล็อกเรตไว้ใช้เทียบราคาและค่าธรรมเนียมได้แม้ออฟไลน์",
+    "formulaNote": "บัตร = เงินสด × (1 + ค่าธรรมเนียม%) สุทธิ = บัตร × (1 − เงินคืน%)",
+    "backupTitle": "สำรองข้อมูล",
+    "exportJson": "ส่งออก JSON",
+    "importJson": "นำเข้า JSON",
+    "backupHint": "ข้อมูลทั้งหมดเก็บไว้บนอุปกรณ์นี้เท่านั้น",
+    "defaultCardName": "ทริป",
+    "newCardLabel": "การ์ดใหม่",
+    "copied": "คัดลอกแล้ว",
+    "linkCopied": "คัดลอกลิงก์แล้ว",
+    "sheetCopied": "คัดลอกตารางแล้ว",
+    "copyFailed": "คัดลอกไม่สำเร็จ",
+    "pinnedAdded": "ปักหมุดแล้ว",
+    "pinnedRemoved": "นำออกแล้ว",
+    "pinsCleared": "ล้างหมุดแล้ว",
+    "cardDeleted": "ลบการ์ดแล้ว",
+    "needOneCard": "เก็บไว้อย่างน้อยหนึ่งการ์ด",
+    "exported": "ส่งออกแล้ว",
+    "imported": "กู้คืนแล้ว",
+    "importFailed": "ไฟล์ไม่ถูกต้อง",
+    "invalidRate": "กรอกเรตที่มากกว่า 0",
+    "clearAmount": "ล้างจำนวน",
+    "swapLabel": "สลับสกุลเงิน",
+    "updatedAt": "บันทึก {time}",
+    "pinLimit": "ปักหมุดได้สูงสุด 12 ราคา",
+    "sharedLoaded": "เปิดการ์ดที่แชร์แล้ว",
+    "sharedBadge": "แชร์"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+(() => {
+  const APP_ID = 'fx-pocket-cheat';
+  const LANG_KEY = APP_ID + '.language';
+  const STATE_KEY = APP_ID + '.state.v1';
+  const MAX_CARDS = 20;
+  const MAX_PINS = 12;
+  const ZERO_DECIMAL = new Set(['JPY', 'KRW', 'VND', 'IDR', 'TWD', 'HUF', 'CLP', 'ISK']);
+  const RELEASE_LABEL = (typeof RELEASE === 'string' ? RELEASE : 'v001') + ' · Beta';
+
+  const PRESETS = [
+    { from: 'JPY', to: 'TWD', rate: 0.215, fee: 1.5, cb: 0, label: 'JPY → TWD' },
+    { from: 'KRW', to: 'TWD', rate: 0.0235, fee: 1.5, cb: 0, label: 'KRW → TWD' },
+    { from: 'USD', to: 'TWD', rate: 32.5, fee: 1.5, cb: 0, label: 'USD → TWD' },
+    { from: 'EUR', to: 'TWD', rate: 35.2, fee: 1.5, cb: 0, label: 'EUR → TWD' },
+    { from: 'THB', to: 'TWD', rate: 0.94, fee: 1.5, cb: 0, label: 'THB → TWD' },
+    { from: 'EUR', to: 'USD', rate: 1.08, fee: 3.0, cb: 0, label: 'EUR → USD' },
+    { from: 'JPY', to: 'USD', rate: 0.0066, fee: 3.0, cb: 0, label: 'JPY → USD' },
+    { from: 'USD', to: 'JPY', rate: 151.5, fee: 2.2, cb: 0, label: 'USD → JPY' },
+    { from: 'JPY', to: 'KRW', rate: 9.15, fee: 1.5, cb: 0, label: 'JPY → KRW' }
+  ];
+
+  const el = id => document.getElementById(id);
+  const dialog = document.querySelector('dialog');
+  const languageSelect = el('language');
+  const toastEl = el('toast');
+  let toastTimer = 0;
+
+  function showToast(message, durationMs = 1900) {
+    if (!toastEl) return;
+    clearTimeout(toastTimer);
+    toastEl.textContent = String(message ?? '');
+    if (typeof toastEl.showPopover === 'function') {
+      try { if (toastEl.matches(':popover-open')) toastEl.hidePopover(); } catch {}
+      try { toastEl.showPopover(); } catch {}
+    }
+    toastEl.classList.add('show');
+    toastTimer = setTimeout(() => {
+      toastEl.classList.remove('show');
+      if (typeof toastEl.hidePopover === 'function') {
+        try { if (toastEl.matches(':popover-open')) toastEl.hidePopover(); } catch {}
+      }
+    }, durationMs);
+  }
+
+  let langChoice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+  try { langChoice ||= matchLanguage(localStorage.getItem(LANG_KEY)); } catch {}
+
+  function currentLang() {
+    return langChoice || detectLanguage(navigator.languages, navigator.language);
+  }
+  function t(key, vars) {
+    const dict = messages[currentLang()] || messages.en;
+    let str = dict[key] ?? messages.en[key] ?? key;
+    if (vars) {
+      for (const [k, v] of Object.entries(vars)) {
+        str = str.replaceAll('{' + k + '}', String(v));
+      }
+    }
+    return str;
+  }
+
+  // Safe currency / number helpers
+  const cleanCode = (raw, fallback) => {
+    const c = String(raw ?? '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3);
+    return c.length === 3 ? c : fallback;
+  };
+  const clampNum = (val, min, max, fallback) => {
+    const n = Number(val);
+    return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
+  };
+  const makeId = () => 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const nowStamp = () => {
+    const d = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  };
+
+  // Strict expression parser supporting +, - and decimals without eval/Function.
+  function parseAmountExpr(raw) {
+    const cleaned = String(raw ?? '').replaceAll(',', '').replaceAll('，', '').replace(/\s+/g, '');
+    if (!cleaned) return null;
+    if (!/^[+-]?\d*(?:\.\d*)?(?:[+-]\d*(?:\.\d*)?)*$/.test(cleaned)) return NaN;
+    const tokens = cleaned.match(/[+-]?(?:\d+\.?\d*|\.\d+)/g);
+    if (!tokens || tokens.join('') !== cleaned) return NaN;
+    let total = 0;
+    for (const tok of tokens) {
+      const n = Number(tok);
+      if (!Number.isFinite(n)) return NaN;
+      total += n;
+    }
+    return total >= 0 && Number.isFinite(total) ? total : NaN;
+  }
+
+  function formatMoney(value, code, maxForceDecimals) {
+    if (!Number.isFinite(value)) return '—';
+    const isZero = ZERO_DECIMAL.has(code);
+    let decimals = maxForceDecimals;
+    if (decimals === undefined) {
+      if (isZero) decimals = Math.abs(value) >= 10 ? 0 : 1;
+      else if (Math.abs(value) >= 1000) decimals = 0;
+      else if (Math.abs(value) >= 10) decimals = 2;
+      else decimals = 2;
+    }
+    return value.toLocaleString('en-US', {
+      minimumFractionDigits: isZero && Math.abs(value) >= 10 ? 0 : (decimals === 2 && !isZero && Math.abs(value) < 1000 ? 2 : 0),
+      maximumFractionDigits: decimals
+    });
+  }
+
+  function formatRate(value) {
+    if (!Number.isFinite(value) || value <= 0) return '';
+    if (value >= 100) return value.toFixed(2).replace(/\.?0+$/, '');
+    if (value >= 1) return value.toFixed(4).replace(/\.?0+$/, '');
+    if (value >= 0.01) return value.toFixed(5).replace(/\.?0+$/, '');
+    return value.toFixed(6).replace(/\.?0+$/, '');
+  }
+
+  // Generate intuitive price steps tailored to the currency magnitude
+  function buildDefaultSteps(unitValueInHome, code) {
+    if (['JPY', 'KRW'].includes(code)) {
+      return [100, 300, 500, 1000, 1500, 2000, 3000, 5000, 8000, 10000, 15000, 20000, 30000, 50000];
+    }
+    if (['VND', 'IDR'].includes(code)) {
+      return [10000, 20000, 50000, 100000, 150000, 200000, 300000, 500000, 1000000, 2000000, 5000000];
+    }
+    if (['TWD', 'THB', 'HKD', 'CNY', 'PHP', 'MYR'].includes(code)) {
+      return [50, 100, 200, 300, 500, 800, 1000, 1500, 2000, 3000, 5000, 10000, 20000];
+    }
+    if (unitValueInHome > 0 && unitValueInHome < 0.05) {
+      return [100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000];
+    }
+    return [1, 2, 5, 10, 15, 20, 30, 50, 75, 100, 150, 200, 300, 500, 1000];
+  }
+
+  function defaultCardForLocale() {
+    const lang = currentLang();
+    if (lang === 'zh-TW' || lang === 'zh-CN') {
+      return {
+        id: 'card-default-jp',
+        name: t('defaultCardName'),
+        from: 'JPY',
+        to: 'TWD',
+        rate: 0.215,
+        fee: 1.5,
+        cb: 0,
+        locked: true,
+        updated: nowStamp(),
+        pins: []
+      };
+    }
+    if (lang === 'ja') {
+      return {
+        id: 'card-default-us',
+        name: t('defaultCardName'),
+        from: 'USD',
+        to: 'JPY',
+        rate: 151.5,
+        fee: 2.2,
+        cb: 0,
+        locked: true,
+        updated: nowStamp(),
+        pins: []
+      };
+    }
+    if (lang === 'ko') {
+      return {
+        id: 'card-default-jp',
+        name: t('defaultCardName'),
+        from: 'JPY',
+        to: 'KRW',
+        rate: 9.15,
+        fee: 1.5,
+        cb: 0,
+        locked: true,
+        updated: nowStamp(),
+        pins: []
+      };
+    }
+    return {
+      id: 'card-default-eu',
+      name: t('defaultCardName'),
+      from: 'EUR',
+      to: 'USD',
+      rate: 1.08,
+      fee: 3.0,
+      cb: 0,
+      locked: true,
+      updated: nowStamp(),
+      pins: []
+    };
+  }
+
+  function sanitizeCard(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    const from = cleanCode(raw.from, '');
+    const to = cleanCode(raw.to, '');
+    const rate = Number(raw.rate);
+    if (!from || !to || !Number.isFinite(rate) || rate <= 0 || rate > 1e7) return null;
+    const pins = Array.isArray(raw.pins)
+      ? [...new Set(raw.pins.map(Number).filter(n => Number.isFinite(n) && n > 0 && n <= 1e9))].slice(0, MAX_PINS)
+      : [];
+    return {
+      id: typeof raw.id === 'string' && /^[\w-]{1,40}$/.test(raw.id) ? raw.id : makeId(),
+      name: String(raw.name ?? `${from} → ${to}`).trim().slice(0, 28) || `${from} → ${to}`,
+      from,
+      to,
+      rate,
+      fee: clampNum(raw.fee, 0, 20, 1.5),
+      cb: clampNum(raw.cb, 0, 20, 0),
+      locked: raw.locked !== false,
+      updated: typeof raw.updated === 'string' ? raw.updated.slice(0, 24) : nowStamp(),
+      pins
+    };
+  }
+
+  function sanitizeState(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    if (!Array.isArray(raw.cards)) return null;
+    const cards = raw.cards.map(sanitizeCard).filter(Boolean).slice(0, MAX_CARDS);
+    if (!cards.length) return null;
+    const activeId = cards.some(c => c.id === raw.activeId) ? raw.activeId : cards[0].id;
+    return {
+      cards,
+      activeId,
+      rateInverted: raw.rateInverted === true,
+      calcDir: raw.calcDir === 'to' ? 'to' : 'from',
+      taxPct: [0, 8, 10].includes(Number(raw.taxPct)) ? Number(raw.taxPct) : 0,
+      mobileSheet: raw.mobileSheet === 'home' ? 'home' : 'foreign'
+    };
+  }
+
+  function initialState() {
+    let loaded = null;
+    try {
+      const text = localStorage.getItem(STATE_KEY);
+      if (text) loaded = sanitizeState(JSON.parse(text));
+    } catch { loaded = null; }
+    if (!loaded) {
+      const first = defaultCardForLocale();
+      const second = first.from === 'USD'
+        ? { id: 'card-sample-2', name: 'EUR → USD', from: 'EUR', to: 'USD', rate: 1.08, fee: 3.0, cb: 0, locked: true, updated: nowStamp(), pins: [] }
+        : { id: 'card-sample-2', name: 'USD → ' + first.to, from: 'USD', to: first.to, rate: first.to === 'TWD' ? 32.5 : (first.to === 'KRW' ? 1380 : 151.5), fee: 1.5, cb: 2.0, locked: true, updated: nowStamp(), pins: [] };
+      loaded = {
+        cards: [first, second],
+        activeId: first.id,
+        rateInverted: false,
+        calcDir: 'from',
+        taxPct: 0,
+        mobileSheet: 'foreign'
+      };
+    }
+    return loaded;
+  }
+
+  let state = initialState();
+  let editDirty = false;
+  let sharedNoticePending = false;
+  let deleteArmTimer = 0;
+  let deleteArmed = false;
+
+  function disarmDelete() {
+    clearTimeout(deleteArmTimer);
+    deleteArmed = false;
+    const label = el('deleteCard')?.querySelector('span');
+    if (label) label.textContent = t('delete');
+  }
+
+  // Guard hook for manual SW updates
+  window.__fxBusy = () => editDirty || Boolean(dialog?.open);
+
+  function activeCard() {
+    return state.cards.find(c => c.id === state.activeId) || state.cards[0];
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STATE_KEY, JSON.stringify(state));
+    } catch {}
+  }
+
+  // Handle shareable URL parameters cleanly (non-sensitive only)
+  function ingestShareParams() {
+    const params = new URLSearchParams(location.search);
+    const from = cleanCode(params.get('from'), '');
+    const to = cleanCode(params.get('to'), '');
+    const rate = Number(params.get('rate'));
+    if (!from || !to || !Number.isFinite(rate) || rate <= 0 || rate > 1e7) return;
+    const fee = clampNum(params.get('fee'), 0, 20, 1.5);
+    const cb = clampNum(params.get('cb'), 0, 20, 0);
+    const rawName = (params.get('name') || `${from} → ${to}`).trim().slice(0, 28);
+    const existing = state.cards.find(c => c.from === from && c.to === to && Math.abs(c.rate - rate) < 1e-9 && c.fee === fee && c.cb === cb);
+    if (existing) {
+      state.activeId = existing.id;
+    } else if (state.cards.length < MAX_CARDS) {
+      const card = { id: makeId(), name: rawName || `${from} → ${to}`, from, to, rate, fee, cb, locked: true, updated: nowStamp(), pins: [] };
+      state.cards.unshift(card);
+      state.activeId = card.id;
+      saveState();
+    }
+    sharedNoticePending = true;
+  }
+  ingestShareParams();
+
+  // Populate language dropdown
+  languageSelect.add(new Option('', 'auto'));
+  for (const [code, text] of Object.entries(messages)) {
+    languageSelect.add(new Option(text.name, code));
+  }
+
+  function translate() {
+    const code = currentLang();
+    const dict = messages[code] || messages.en;
+    document.documentElement.lang = code;
+    document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+    document.title = dict.appName;
+    el('appTitle').textContent = dict.appName;
+    el('version').textContent = RELEASE_LABEL;
+    const activeVer = el('activeVersion');
+    if (activeVer) activeVer.textContent = RELEASE_LABEL;
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc && dict.guideIntro) metaDesc.setAttribute('content', dict.guideIntro);
+
+    languageSelect.options[0].textContent = dict.auto;
+    languageSelect.value = langChoice || 'auto';
+    languageSelect.setAttribute('aria-label', dict.language);
+    el('help').setAttribute('aria-label', dict.help);
+    el('close').setAttribute('aria-label', dict.close);
+    el('swapPair').setAttribute('aria-label', dict.swapLabel);
+    el('calcClear').setAttribute('aria-label', dict.clearAmount);
+    el('shareCard').setAttribute('aria-label', dict.shareCardLink);
+    el('deleteCard').setAttribute('aria-label', dict.delete);
+    el('newCard').setAttribute('aria-label', dict.newCard);
+
+    for (const node of document.querySelectorAll('[data-text]')) {
+      const key = node.dataset.text;
+      if (dict[key]) node.textContent = dict[key];
+    }
+
+    const fb = el('feedback');
+    if (fb) {
+      const params = new URLSearchParams({
+        app: APP_ID,
+        v: typeof RELEASE === 'string' ? RELEASE : 'v001',
+        lang: code
+      });
+      fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+    }
+    renderAll();
+  }
+
+  function renderTabs() {
+    const list = el('cardTabList');
+    list.replaceChildren();
+    for (const card of state.cards) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tab-item' + (card.id === state.activeId ? ' active' : '');
+      btn.setAttribute('aria-pressed', String(card.id === state.activeId));
+      btn.textContent = `${card.name}`;
+      btn.onclick = () => {
+        disarmDelete();
+        state.activeId = card.id;
+        saveState();
+        renderAll();
+      };
+      list.append(btn);
+    }
+    el('newCard').disabled = state.cards.length >= MAX_CARDS;
+    el('deleteCard').disabled = state.cards.length <= 1;
+  }
+
+  function renderPresets(card) {
+    const wrap = el('presetList');
+    wrap.replaceChildren();
+    for (const p of PRESETS) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isMatch = card.from === p.from && card.to === p.to;
+      btn.className = 'preset-btn' + (isMatch ? ' active' : '');
+      btn.textContent = p.label;
+      btn.onclick = () => {
+        card.from = p.from;
+        card.to = p.to;
+        card.rate = p.rate;
+        card.fee = p.fee;
+        card.cb = p.cb;
+        card.name = p.label;
+        card.updated = nowStamp();
+        card.pins = [];
+        saveState();
+        renderAll();
+      };
+      wrap.append(btn);
+    }
+  }
+
+  function renderSetup(card) {
+    el('cardLabel').value = card.name;
+    el('rateUpdated').textContent = t('updatedAt', { time: card.updated });
+    el('fromCode').value = card.from;
+    el('toCode').value = card.to;
+
+    const displayedRate = state.rateInverted ? (1 / card.rate) : card.rate;
+    el('ratePrefix').textContent = state.rateInverted ? `1 ${card.to} =` : `1 ${card.from} =`;
+    el('rateSuffix').textContent = state.rateInverted ? card.from : card.to;
+    el('flipRate').textContent = state.rateInverted ? `1 ${card.from} =` : `1 ${card.to} =`;
+    if (document.activeElement !== el('rateInput')) {
+      el('rateInput').value = formatRate(displayedRate);
+    }
+
+    el('rateInput').readOnly = card.locked;
+    el('rateInput').closest('.rate-control').classList.toggle('is-locked', card.locked);
+    el('lockToggle').setAttribute('aria-pressed', String(card.locked));
+    el('lockLabel').textContent = card.locked ? t('locked') : t('unlocked');
+    const icon = el('lockIcon');
+    icon.replaceChildren();
+    const ns = 'http://www.w3.org/2000/svg';
+    const rect = document.createElementNS(ns, 'rect');
+    rect.setAttribute('x', '4'); rect.setAttribute('y', '11');
+    rect.setAttribute('width', '16'); rect.setAttribute('height', '10');
+    rect.setAttribute('rx', '2');
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute('d', card.locked ? 'M8 11V7a4 4 0 0 1 8 0v4' : 'M8 11V7a4 4 0 0 1 7.6-1.7');
+    icon.append(rect, path);
+
+    if (document.activeElement !== el('feeInput')) el('feeInput').value = String(card.fee);
+    if (document.activeElement !== el('cashbackInput')) el('cashbackInput').value = String(card.cb);
+
+    const netFactor = (1 + card.fee / 100) * (1 - card.cb / 100);
+    const diffPct = (netFactor - 1) * 100;
+    const verdictBox = el('verdictBox');
+    verdictBox.classList.remove('is-good', 'is-warn');
+    const pctAbs = Math.abs(diffPct).toFixed(2);
+    if (Math.abs(diffPct) < 0.01) {
+      el('verdictText').textContent = '±0.00%';
+      el('verdictSub').textContent = t('cardSame');
+    } else if (diffPct < 0) {
+      verdictBox.classList.add('is-good');
+      el('verdictText').textContent = `−${pctAbs}%`;
+      el('verdictSub').textContent = t('cardSaves', { pct: pctAbs });
+    } else {
+      verdictBox.classList.add('is-warn');
+      el('verdictText').textContent = `+${pctAbs}%`;
+      el('verdictSub').textContent = t('cardMore', { pct: pctAbs });
+    }
+    renderPresets(card);
+  }
+
+  function computeCalc(card) {
+    const rawVal = parseAmountExpr(el('calcInput').value);
+    const hasVal = rawVal !== null && Number.isFinite(rawVal) && rawVal > 0;
+    if (!hasVal) return null;
+    const taxedAmount = rawVal * (1 - state.taxPct / 100);
+    const feeMul = 1 + card.fee / 100;
+    const cbMul = 1 - card.cb / 100;
+    if (state.calcDir === 'from') {
+      const cash = taxedAmount * card.rate;
+      const cardCharged = cash * feeMul;
+      const net = cardCharged * cbMul;
+      return { input: rawVal, taxedAmount, inputCode: card.from, outCode: card.to, cash, cardCharged, net };
+    }
+    // Reverse: home currency → how much foreign currency
+    const cash = taxedAmount / card.rate;
+    const cardCharged = taxedAmount / (card.rate * feeMul);
+    const net = taxedAmount / (card.rate * feeMul * cbMul);
+    return { input: rawVal, taxedAmount, inputCode: card.to, outCode: card.from, cash, cardCharged, net };
+  }
+
+  function renderCalc(card) {
+    el('calcFromBtn').textContent = `${card.from} → ${card.to}`;
+    el('calcToBtn').textContent = `${card.to} → ${card.from}`;
+    el('calcFromBtn').classList.toggle('active', state.calcDir === 'from');
+    el('calcToBtn').classList.toggle('active', state.calcDir === 'to');
+    el('calcFromBtn').setAttribute('aria-selected', String(state.calcDir === 'from'));
+    el('calcToBtn').setAttribute('aria-selected', String(state.calcDir === 'to'));
+    el('calcCurrency').textContent = state.calcDir === 'from' ? card.from : card.to;
+
+    for (const taxBtn of [el('tax0'), el('tax8'), el('tax10')]) {
+      const val = Number(taxBtn.dataset.tax);
+      taxBtn.classList.toggle('active', val === state.taxPct);
+      taxBtn.setAttribute('aria-pressed', String(val === state.taxPct));
+    }
+
+    const res = computeCalc(card);
+    el('calcNetWrap').hidden = card.cb <= 0;
+    if (!res) {
+      el('calcCashOut').textContent = '—';
+      el('calcCardOut').textContent = '—';
+      el('calcNetOut').textContent = '—';
+      return;
+    }
+    el('calcCashOut').textContent = `${formatMoney(res.cash, res.outCode)} ${res.outCode}`;
+    el('calcCardOut').textContent = `${formatMoney(res.cardCharged, res.outCode)} ${res.outCode}`;
+    el('calcNetOut').textContent = `${formatMoney(res.net, res.outCode)} ${res.outCode}`;
+  }
+
+  function buildCell(text, cls) {
+    const td = document.createElement('td');
+    td.dir = 'ltr';
+    td.textContent = text;
+    if (cls) td.className = cls;
+    return td;
+  }
+
+  function renderTables(card) {
+    const showNet = card.cb > 0;
+    const feeMul = 1 + card.fee / 100;
+    const cbMul = 1 - card.cb / 100;
+    const isCardBetter = feeMul * cbMul < 0.9999;
+
+    el('tabForeign').textContent = `${card.from} → ${card.to}`;
+    el('tabHome').textContent = `${card.to} → ${card.from}`;
+    el('tabForeign').classList.toggle('active', state.mobileSheet === 'foreign');
+    el('tabHome').classList.toggle('active', state.mobileSheet === 'home');
+    el('tabForeign').setAttribute('aria-selected', String(state.mobileSheet === 'foreign'));
+    el('tabHome').setAttribute('aria-selected', String(state.mobileSheet === 'home'));
+    el('sheetForeign').classList.toggle('mobile-hidden', state.mobileSheet !== 'foreign');
+    el('sheetHome').classList.toggle('mobile-hidden', state.mobileSheet !== 'home');
+
+    el('sheetForeignTitle').textContent = `${card.from} → ${card.to}`;
+    el('sheetHomeTitle').textContent = `${card.to} → ${card.from}`;
+    el('thFrom').textContent = card.from;
+    el('thHome').textContent = card.to;
+    el('thNet').hidden = !showNet;
+    el('resetSteps').hidden = card.pins.length === 0;
+
+    // Foreign → Home table
+    const tbF = el('tbodyForeign');
+    tbF.replaceChildren();
+    const defaultForeign = buildDefaultSteps(card.rate, card.from);
+    const foreignSteps = [
+      ...card.pins.map(v => ({ val: v, pinned: true })),
+      ...defaultForeign.filter(v => !card.pins.includes(v)).map(v => ({ val: v, pinned: false }))
+    ];
+    for (const item of foreignSteps) {
+      const tr = document.createElement('tr');
+      if (item.pinned) tr.className = 'is-pinned';
+      const firstTd = document.createElement('td');
+      firstTd.dir = 'ltr';
+      if (item.pinned) {
+        const span = document.createElement('span');
+        span.className = 'pin-tag';
+        span.textContent = formatMoney(item.val, card.from);
+        const rm = document.createElement('button');
+        rm.type = 'button';
+        rm.className = 'unpin-btn';
+        rm.textContent = '×';
+        rm.setAttribute('aria-label', t('pinnedRemoved'));
+        rm.onclick = () => {
+          card.pins = card.pins.filter(p => p !== item.val);
+          saveState();
+          renderTables(card);
+          showToast(t('pinnedRemoved'));
+        };
+        span.append(rm);
+        firstTd.append(span);
+      } else {
+        firstTd.textContent = formatMoney(item.val, card.from);
+      }
+      const cash = item.val * card.rate;
+      const charged = cash * feeMul;
+      const net = charged * cbMul;
+      tr.append(
+        firstTd,
+        buildCell(formatMoney(cash, card.to)),
+        buildCell(formatMoney(charged, card.to), !showNet && card.fee > 0 ? 'val-warn' : '')
+      );
+      if (showNet) {
+        tr.append(buildCell(formatMoney(net, card.to), isCardBetter ? 'val-good' : ''));
+      }
+      tbF.append(tr);
+    }
+
+    // Home → Foreign table
+    const tbH = el('tbodyHome');
+    tbH.replaceChildren();
+    const homeSteps = buildDefaultSteps(1 / card.rate, card.to).slice(0, 12);
+    for (const amt of homeSteps) {
+      const tr = document.createElement('tr');
+      const cashFor = amt / card.rate;
+      const cardFor = amt / (card.rate * feeMul);
+      tr.append(
+        buildCell(formatMoney(amt, card.to)),
+        buildCell(formatMoney(cashFor, card.from)),
+        buildCell(formatMoney(cardFor, card.from))
+      );
+      tbH.append(tr);
+    }
+  }
+
+  function renderAll() {
+    const card = activeCard();
+    renderTabs();
+    renderSetup(card);
+    renderCalc(card);
+    renderTables(card);
+  }
+
+  async function copyText(text, successMsg) {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.append(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      showToast(successMsg);
+    } catch {
+      showToast(t('copyFailed'));
+    }
+  }
+
+  function shareCurrentCard() {
+    const card = activeCard();
+    if (location.protocol === 'file:') {
+      // In offline HTML, copy a clean text summary instead of a broken file:// link
+      copySheetText();
+      return;
+    }
+    const url = new URL(location.href);
+    url.search = '';
+    url.searchParams.set('from', card.from);
+    url.searchParams.set('to', card.to);
+    url.searchParams.set('rate', String(card.rate));
+    url.searchParams.set('fee', String(card.fee));
+    if (card.cb > 0) url.searchParams.set('cb', String(card.cb));
+    if (card.name && card.name !== `${card.from} → ${card.to}`) {
+      url.searchParams.set('name', card.name);
+    }
+    copyText(url.toString(), t('linkCopied'));
+  }
+
+  function copySheetText() {
+    const card = activeCard();
+    const feeMul = 1 + card.fee / 100;
+    const cbMul = 1 - card.cb / 100;
+    const lines = [
+      `${card.name} (${card.from} → ${card.to})`,
+      `1 ${card.from} = ${formatRate(card.rate)} ${card.to} | Fee ${card.fee}%` + (card.cb > 0 ? ` | CB ${card.cb}%` : ''),
+      '---'
+    ];
+    const steps = [...new Set([...card.pins, ...buildDefaultSteps(card.rate, card.from).slice(0, 10)])];
+    for (const v of steps) {
+      const cash = v * card.rate;
+      const charged = cash * feeMul;
+      const net = charged * cbMul;
+      const extra = card.cb > 0 ? ` / Net ${formatMoney(net, card.to)}` : '';
+      lines.push(`${formatMoney(v, card.from)} ${card.from} = ${formatMoney(cash, card.to)} ${card.to} (Card ${formatMoney(charged, card.to)}${extra})`);
+    }
+    copyText(lines.join('\n'), t('sheetCopied'));
+  }
+
+  // Event bindings
+  languageSelect.onchange = () => {
+    langChoice = matchLanguage(languageSelect.value);
+    try {
+      if (langChoice) localStorage.setItem(LANG_KEY, langChoice);
+      else localStorage.removeItem(LANG_KEY);
+    } catch {}
+    if (location.protocol !== 'file:') {
+      const url = new URL(location.href);
+      url.searchParams.delete('lang');
+      history.replaceState(null, '', url);
+    }
+    translate();
+  };
+  window.addEventListener('languagechange', () => { if (!langChoice) translate(); });
+
+  el('help').onclick = () => dialog.showModal();
+  el('close').onclick = () => dialog.close();
+  el('shareCard').onclick = shareCurrentCard;
+  el('shareFromHelp').onclick = shareCurrentCard;
+
+  el('newCard').onclick = () => {
+    if (state.cards.length >= MAX_CARDS) return;
+    const cur = activeCard();
+    const card = {
+      id: makeId(),
+      name: `${t('newCardLabel')} ${state.cards.length + 1}`,
+      from: cur.from,
+      to: cur.to,
+      rate: cur.rate,
+      fee: cur.fee,
+      cb: cur.cb,
+      locked: false,
+      updated: nowStamp(),
+      pins: []
+    };
+    state.cards.push(card);
+    state.activeId = card.id;
+    saveState();
+    renderAll();
+    el('cardLabel').focus();
+    el('cardLabel').select();
+  };
+
+  el('deleteCard').onclick = () => {
+    if (state.cards.length <= 1) {
+      showToast(t('needOneCard'));
+      return;
+    }
+    if (!deleteArmed) {
+      deleteArmed = true;
+      const label = el('deleteCard').querySelector('span');
+      if (label) label.textContent = t('delete') + ' ?';
+      clearTimeout(deleteArmTimer);
+      deleteArmTimer = setTimeout(disarmDelete, 3000);
+      return;
+    }
+    disarmDelete();
+    const idx = state.cards.findIndex(c => c.id === state.activeId);
+    if (idx === -1) return;
+    state.cards.splice(idx, 1);
+    state.activeId = state.cards[Math.max(0, idx - 1)].id;
+    saveState();
+    renderAll();
+    showToast(t('cardDeleted'));
+  };
+
+  el('cardLabel').oninput = () => {
+    const card = activeCard();
+    card.name = el('cardLabel').value.trim().slice(0, 28) || `${card.from} → ${card.to}`;
+    editDirty = true;
+    saveState();
+    renderTabs();
+  };
+  el('cardLabel').onblur = () => { editDirty = false; };
+
+  function updateCurrency(which, raw) {
+    const card = activeCard();
+    const code = cleanCode(raw, which === 'from' ? card.from : card.to);
+    if (which === 'from') card.from = code;
+    else card.to = code;
+    card.updated = nowStamp();
+    saveState();
+    renderAll();
+  }
+  el('fromCode').onchange = () => updateCurrency('from', el('fromCode').value);
+  el('toCode').onchange = () => updateCurrency('to', el('toCode').value);
+
+  el('swapPair').onclick = () => {
+    const card = activeCard();
+    const prevFrom = card.from;
+    card.from = card.to;
+    card.to = prevFrom;
+    card.rate = card.rate > 0 ? Number((1 / card.rate).toPrecision(7)) : 1;
+    card.pins = [];
+    card.updated = nowStamp();
+    saveState();
+    renderAll();
+  };
+
+  el('flipRate').onclick = () => {
+    state.rateInverted = !state.rateInverted;
+    saveState();
+    renderSetup(activeCard());
+  };
+
+  el('lockToggle').onclick = () => {
+    const card = activeCard();
+    card.locked = !card.locked;
+    saveState();
+    renderSetup(card);
+    if (!card.locked) {
+      el('rateInput').focus();
+      el('rateInput').select();
+    }
+  };
+
+  el('rateInput').oninput = () => {
+    const card = activeCard();
+    if (card.locked) return;
+    editDirty = true;
+    const raw = Number(el('rateInput').value.replaceAll(',', '').trim());
+    if (!Number.isFinite(raw) || raw <= 0 || raw > 1e7) return;
+    card.rate = state.rateInverted ? (1 / raw) : raw;
+    card.updated = nowStamp();
+    saveState();
+    renderCalc(card);
+    renderTables(card);
+    el('rateUpdated').textContent = t('updatedAt', { time: card.updated });
+  };
+  el('rateInput').onblur = () => {
+    editDirty = false;
+    const card = activeCard();
+    const raw = Number(el('rateInput').value.replaceAll(',', '').trim());
+    if (!Number.isFinite(raw) || raw <= 0 || raw > 1e7) {
+      showToast(t('invalidRate'));
+    }
+    renderSetup(card);
+  };
+
+  el('feeInput').oninput = () => {
+    const card = activeCard();
+    card.fee = clampNum(el('feeInput').value, 0, 20, card.fee);
+    card.updated = nowStamp();
+    saveState();
+    renderSetup(card);
+    renderCalc(card);
+    renderTables(card);
+  };
+  el('cashbackInput').oninput = () => {
+    const card = activeCard();
+    card.cb = clampNum(el('cashbackInput').value, 0, 20, card.cb);
+    card.updated = nowStamp();
+    saveState();
+    renderSetup(card);
+    renderCalc(card);
+    renderTables(card);
+  };
+
+  el('calcFromBtn').onclick = () => {
+    state.calcDir = 'from';
+    saveState();
+    renderCalc(activeCard());
+  };
+  el('calcToBtn').onclick = () => {
+    state.calcDir = 'to';
+    saveState();
+    renderCalc(activeCard());
+  };
+
+  for (const taxBtn of [el('tax0'), el('tax8'), el('tax10')]) {
+    taxBtn.onclick = () => {
+      state.taxPct = Number(taxBtn.dataset.tax);
+      saveState();
+      renderCalc(activeCard());
+    };
+  }
+
+  el('calcInput').oninput = () => renderCalc(activeCard());
+  el('calcClear').onclick = () => {
+    el('calcInput').value = '';
+    renderCalc(activeCard());
+    el('calcInput').focus();
+  };
+
+  el('pinAmount').onclick = () => {
+    const card = activeCard();
+    const raw = parseAmountExpr(el('calcInput').value);
+    if (!Number.isFinite(raw) || raw <= 0) {
+      el('calcInput').focus();
+      return;
+    }
+    const targetForeign = state.calcDir === 'from'
+      ? Number((raw * (1 - state.taxPct / 100)).toFixed(2))
+      : Number(((raw * (1 - state.taxPct / 100)) / card.rate).toFixed(2));
+    if (card.pins.includes(targetForeign)) {
+      showToast(t('pinnedAdded'));
+      return;
+    }
+    if (card.pins.length >= MAX_PINS) {
+      showToast(t('pinLimit'));
+      return;
+    }
+    card.pins.unshift(targetForeign);
+    saveState();
+    renderTables(card);
+    showToast(t('pinnedAdded'));
+  };
+
+  el('copyCalc').onclick = () => {
+    const card = activeCard();
+    const res = computeCalc(card);
+    if (!res) {
+      el('calcInput').focus();
+      return;
+    }
+    const taxNote = state.taxPct > 0 ? ` (-${state.taxPct}%)` : '';
+    const text = `${formatMoney(res.input, res.inputCode)} ${res.inputCode}${taxNote} ≈ ${formatMoney(res.cash, res.outCode)} ${res.outCode} | Card ${formatMoney(res.cardCharged, res.outCode)}` + (card.cb > 0 ? ` | Net ${formatMoney(res.net, res.outCode)}` : '');
+    copyText(text, t('copied'));
+  };
+
+  el('tabForeign').onclick = () => {
+    state.mobileSheet = 'foreign';
+    saveState();
+    renderTables(activeCard());
+  };
+  el('tabHome').onclick = () => {
+    state.mobileSheet = 'home';
+    saveState();
+    renderTables(activeCard());
+  };
+  el('resetSteps').onclick = () => {
+    const card = activeCard();
+    card.pins = [];
+    saveState();
+    renderTables(card);
+    showToast(t('pinsCleared'));
+  };
+  el('copyTable').onclick = copySheetText;
+
+  // JSON Backup & Restore
+  el('exportJson').onclick = () => {
+    const payload = {
+      app: APP_ID,
+      version: typeof RELEASE === 'string' ? RELEASE : 'v001',
+      exportedAt: new Date().toISOString(),
+      state
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.setAttribute('href', url);
+    a.download = `${APP_ID}-backup.json`;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast(t('exported'));
+  };
+
+  el('importJsonBtn').onclick = () => el('importJsonFile').click();
+  el('importJsonFile').onchange = async ev => {
+    const file = ev.target.files?.[0];
+    ev.target.value = '';
+    if (!file) return;
+    try {
+      const text = await file.text();
+      if (text.length > 200_000) throw Error('Too large');
+      const parsed = JSON.parse(text);
+      const next = sanitizeState(parsed?.state ?? parsed);
+      if (!next) throw Error('Invalid schema');
+      state = next;
+      saveState();
+      renderAll();
+      showToast(t('imported'));
+    } catch {
+      showToast(t('importFailed'));
+    }
+  };
+
+  // Seed default example calculation so first-time visitors immediately see live math
+  el('calcInput').value = ['JPY', 'KRW'].includes(activeCard().from) ? '4980' : (['VND', 'IDR'].includes(activeCard().from) ? '250000' : '120');
+
+  translate();
+  if (sharedNoticePending) {
+    showToast(t('sharedLoaded'));
+  }
+})();
+</script>
+</body>
+</html>
