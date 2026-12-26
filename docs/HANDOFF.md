@@ -84,3 +84,11 @@ node tools/preview.mjs
 
 - 本版為純離線手動匯率版（不自動抓取即時匯率 API），出國前需自行填入預期／換匯匯率。
 - 下一步：由常駐窗口「**GH 發布員**」單線排隊執行 `gh repo create peterkuo/fx-pocket-cheat --public`、推送 `main`、啟用 Pages、線上驗收與投遞 `directory-queue`。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T15:15:14.764Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/fx-pocket-cheat（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/fx-pocket-cheat/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs fx-pocket-cheat --sync --queue` 投遞至 `webApps` 待合批收錄。
