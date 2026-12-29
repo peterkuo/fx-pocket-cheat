@@ -92,3 +92,7 @@ node tools/preview.mjs
 - **正式網址**：https://peterkuo.github.io/fx-pocket-cheat/
 - **發布版號**：v001
 - **公關佇列**：已透過 `publish-app.mjs fx-pocket-cheat --sync --queue` 投遞至 `webApps` 待合批收錄。
+
+## v002 回歸檢查
+
+保留精簡外觀，檢查中心與四向邊緣是否命中同一按鈕。網頁與離線版都須可操作。
